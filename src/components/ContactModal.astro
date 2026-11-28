@@ -37,7 +37,6 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       <form
         class="mt-4 space-y-4"
         data-contact-form
-        data-email-required={t("contact.emailRequired")}
         data-send={t("contact.send")}
         data-sending={t("contact.sending")}
         data-success={t("contact.success")}
@@ -58,27 +57,43 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           />
         </fieldset>
         <fieldset class="fieldset">
-          <legend class="fieldset-legend" id="contact-email-label">
-            {t("contact.email")}
-          </legend>
-          <input
-            type="email"
-            name="email"
-            class="input w-full focus:border-accent"
-            autocomplete="email"
-            aria-labelledby="contact-email-label"
-          />
-        </fieldset>
-        <fieldset class="fieldset">
-          <legend class="fieldset-legend" id="contact-phone-label">
-            {t("contact.phone")}
-          </legend>
+          <div
+            role="tablist"
+            class="tabs tabs-border tabs-thin tabs-xs w-fit gap-4"
+            aria-label={t("contact.channel")}
+          >
+            <input
+              type="radio"
+              name="contact-channel"
+              class="tab px-0 font-semibold"
+              aria-label={t("contact.phone")}
+              data-contact-channel="phone"
+              checked
+            />
+            <input
+              type="radio"
+              name="contact-channel"
+              class="tab px-0 font-semibold"
+              aria-label={t("contact.email")}
+              data-contact-channel="email"
+            />
+          </div>
           <input
             type="tel"
             name="phone"
             class="input w-full focus:border-accent"
             autocomplete="tel"
-            aria-labelledby="contact-phone-label"
+            aria-label={t("contact.phone")}
+            data-contact-field="phone"
+          />
+          <input
+            type="email"
+            name="email"
+            class="input w-full focus:border-accent"
+            autocomplete="email"
+            aria-label={t("contact.email")}
+            data-contact-field="email"
+            hidden
           />
         </fieldset>
         <fieldset class="fieldset">
@@ -145,6 +160,8 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     const status = root.querySelector<HTMLElement>("[data-contact-status]")
     const submit = root.querySelector<HTMLButtonElement>("[data-contact-submit]")
     const container = root.querySelector<HTMLElement>("[data-turnstile]")
+    const channels = root.querySelectorAll<HTMLInputElement>("[data-contact-channel]")
+    const contactInputs = root.querySelectorAll<HTMLInputElement>("[data-contact-field]")
 
     if (!dialog || !form || !status || !submit || !container) continue
 
@@ -153,8 +170,24 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       sending: string
       success: string
       error: string
-      emailRequired: string
     }
+
+    const syncChannel = () => {
+      const channel =
+        root.querySelector<HTMLInputElement>("[data-contact-channel]:checked")?.dataset
+          .contactChannel ?? "phone"
+      for (const input of contactInputs) {
+        const active = input.dataset.contactField === channel
+        input.hidden = !active
+        input.disabled = !active
+        input.required = active
+      }
+    }
+
+    for (const channel of channels) {
+      channel.addEventListener("change", syncChannel)
+    }
+    syncChannel()
 
     const setStatus = (kind: StatusKind, message: string) => {
       status.className = statusClass[kind]
@@ -208,11 +241,6 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       const data = new FormData(form)
       const email = String(data.get("email") ?? "").trim()
       const phone = String(data.get("phone") ?? "").trim()
-      if (!email && !phone) {
-        setStatus("error", messages.emailRequired)
-        return
-      }
-
       submit.disabled = true
       submit.textContent = messages.sending
 
@@ -234,6 +262,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
         if (!response.ok) throw new Error(result.error || messages.error)
         setStatus("success", messages.success)
         form.reset()
+        syncChannel()
         turnstile()?.reset(widgetId)
       } catch (reason) {
         setStatus(

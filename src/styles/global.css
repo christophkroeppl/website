@@ -5,7 +5,7 @@
   themes: false;
   include:
     properties, rootcolor, rootscrolllock, rootscrollgutter, svg, alert, avatar, badge, button, fab,
-    fieldset, input, label, link, modal, textarea;
+    fieldset, input, label, link, modal, tab, textarea;
 }
 
 @plugin "daisyui/theme" {
@@ -61,6 +61,13 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@utility tabs-thin {
+  &.tabs.tabs-border > .tab::before {
+    height: 1px;
+    border-top-width: 1px;
+  }
 }
 
 @layer base {
