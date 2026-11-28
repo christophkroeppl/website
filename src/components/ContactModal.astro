@@ -96,7 +96,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           ></textarea>
           <p class="label">{t("contact.messageHint")}</p>
         </fieldset>
-        <div data-turnstile data-sitekey={siteKey}></div>
+        {siteKey && <div class="min-h-[72px] w-full" data-turnstile data-sitekey={siteKey}></div>}
         <p class="text-xs text-base-content/70">{t("contact.turnstile")}</p>
         <div data-contact-status role="status" class="alert" hidden></div>
         <div class="modal-action">
@@ -124,7 +124,10 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
 
 <script>
   type Turnstile = {
-    render: (container: HTMLElement, options: { sitekey: string; callback: () => void }) => string
+    render: (
+      container: HTMLElement,
+      options: { sitekey: string; size: "flexible"; callback: () => void },
+    ) => string
     reset: (widgetId?: string) => void
   }
   type StatusKind = "success" | "error"
@@ -175,6 +178,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       script.onload = () => {
         widgetId = turnstile()?.render(container, {
           sitekey: container.dataset.sitekey ?? "",
+          size: "flexible",
           callback: () => {
             submit.disabled = false
           },
