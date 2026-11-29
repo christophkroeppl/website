@@ -29,6 +29,7 @@
     "@types/node": "^26.6.11",
     "cf": "^1.0.0-rc.6",
     "daisyui": "^5.8.3",
+    "libphonenumber-js": "^1.13.17",
     "opentype.js": "^2.0.0",
     "satori": "^0.63.2",
     "sharp": "^0.35.5",

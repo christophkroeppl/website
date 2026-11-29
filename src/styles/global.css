@@ -5,7 +5,7 @@
   themes: false;
   include:
     properties, rootcolor, rootscrolllock, rootscrollgutter, svg, alert, avatar, badge, button, fab,
-    fieldset, input, label, link, modal, tab, textarea;
+    dropdown, fieldset, input, join, label, link, menu, modal, select, tab, textarea;
 }
 
 @plugin "daisyui/theme" {

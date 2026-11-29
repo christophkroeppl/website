@@ -2,6 +2,8 @@
 import ContactTrigger from "./ContactTrigger.astro"
 import { useTranslations } from "../i18n/ui"
 import { pathFor, type Locale } from "../i18n/routes"
+import { callingCodes } from "../generated/calling-codes"
+import { flagEmoji } from "../lib/phone"
 
 interface Props {
   lang: Locale
@@ -78,14 +80,64 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
               data-contact-channel="email"
             />
           </div>
-          <input
-            type="tel"
-            name="phone"
-            class="input w-full focus:border-accent"
-            autocomplete="tel"
-            aria-label={t("contact.phone")}
-            data-contact-field="phone"
-          />
+          <div class="join w-full" data-contact-field="phone">
+            <details
+              class="dropdown join-item"
+              data-contact-code-picker
+              data-code-label-name={t("contact.callingCode")}
+            >
+              <summary class="select w-fit shrink-0" aria-label={t("contact.callingCode")}>
+                <span data-contact-code-label>{flagEmoji("AT")} +43</span>
+              </summary>
+              <div class="dropdown-content bg-base-100 rounded-box z-20 mt-2 max-h-80 w-max max-w-[calc(100vw-3rem)] overflow-x-hidden overflow-y-auto shadow-sm">
+                <div class="sticky top-0 z-10 bg-base-100 p-2">
+                  <input
+                    type="text"
+                    class="input input-sm w-full"
+                    autocomplete="off"
+                    aria-label={t("contact.searchCountry")}
+                    placeholder={t("contact.searchCountry")}
+                    data-contact-code-search
+                  />
+                </div>
+                <ul class="menu w-max min-w-full">
+                  {callingCodes.map((entry) => (
+                    <li>
+                      <button
+                        type="button"
+                        class={`grid w-full grid-cols-[1.5rem_3.25rem_1fr] items-center text-sm ${entry.country === "AT" ? "menu-active bg-primary text-primary-content" : ""}`}
+                        data-contact-code-option
+                        data-code={entry.code}
+                        data-label={`${flagEmoji(entry.country)} ${entry.code}`}
+                        data-search={`${entry.code} ${entry.country} ${entry.names.de} ${entry.names.en}`.toLowerCase()}
+                      >
+                        <span class="border-r border-base-200/40 pr-1.5 text-center">
+                          {flagEmoji(entry.country)}
+                        </span>
+                        <span
+                          class={`border-r border-base-200/40 pr-1.5 text-right font-mono text-xs tabular-nums ${entry.country === "AT" ? "text-primary-content/80" : "text-base-content/70"}`}
+                        >
+                          {entry.code}
+                        </span>
+                        <span class="min-w-0 truncate pl-1.5 text-left">{entry.names[lang]}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                <p class="p-3 text-sm text-base-content/60" data-contact-code-empty hidden>
+                  {t("contact.noResults")}
+                </p>
+              </div>
+            </details>
+            <input
+              type="tel"
+              name="phone"
+              class="input join-item w-full focus:border-accent"
+              autocomplete="tel"
+              aria-label={t("contact.phone")}
+            />
+            <input type="hidden" data-contact-calling-code data-default-code="+43" value="+43" />
+          </div>
           <input
             type="email"
             name="email"
@@ -138,6 +190,8 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
 </div>
 
 <script>
+  import { phoneWithCallingCode } from "../lib/phone"
+
   type Turnstile = {
     render: (
       container: HTMLElement,
@@ -161,7 +215,13 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     const submit = root.querySelector<HTMLButtonElement>("[data-contact-submit]")
     const container = root.querySelector<HTMLElement>("[data-turnstile]")
     const channels = root.querySelectorAll<HTMLInputElement>("[data-contact-channel]")
-    const contactInputs = root.querySelectorAll<HTMLInputElement>("[data-contact-field]")
+    const contactFields = root.querySelectorAll<HTMLElement>("[data-contact-field]")
+    const callingCode = root.querySelector<HTMLInputElement>("[data-contact-calling-code]")
+    const codePicker = root.querySelector<HTMLDetailsElement>("[data-contact-code-picker]")
+    const codeLabel = root.querySelector<HTMLElement>("[data-contact-code-label]")
+    const codeOptions = [...root.querySelectorAll<HTMLButtonElement>("[data-contact-code-option]")]
+    const codeSearch = root.querySelector<HTMLInputElement>("[data-contact-code-search]")
+    const codeEmpty = root.querySelector<HTMLElement>("[data-contact-code-empty]")
 
     if (!dialog || !form || !status || !submit || !container) continue
 
@@ -172,15 +232,75 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       error: string
     }
 
+    const applyCallingCode = () => {
+      const selected =
+        codeOptions.find((option) => option.dataset.code === callingCode?.value) ?? codeOptions[0]
+      if (!selected || !codeLabel || !codePicker) return
+      codeLabel.textContent = selected.dataset.label ?? ""
+      for (const option of codeOptions) option.classList.toggle("menu-active", option === selected)
+      codePicker
+        .querySelector("summary")
+        ?.setAttribute(
+          "aria-label",
+          `${codePicker.dataset.codeLabelName} ${selected.dataset.label ?? ""}`,
+        )
+    }
+
+    const filterCallingCodes = () => {
+      const query = codeSearch?.value.trim().toLowerCase() ?? ""
+      let matches = 0
+      for (const option of codeOptions) {
+        const visible = !query || (option.dataset.search ?? "").includes(query)
+        option.parentElement?.toggleAttribute("hidden", !visible)
+        if (visible) matches++
+      }
+      if (codeEmpty) codeEmpty.hidden = matches > 0
+    }
+
+    const clearCodeSearch = () => {
+      if (codeSearch) codeSearch.value = ""
+      filterCallingCodes()
+    }
+
+    codeSearch?.addEventListener("input", filterCallingCodes)
+
+    for (const option of codeOptions) {
+      option.addEventListener("click", () => {
+        if (!callingCode || !codePicker) return
+        callingCode.value = option.dataset.code ?? "+43"
+        applyCallingCode()
+        clearCodeSearch()
+        codePicker.open = false
+      })
+    }
+    if (codePicker) {
+      codePicker.addEventListener("toggle", () => {
+        if (codePicker.open) codeSearch?.focus()
+      })
+      codePicker.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") codePicker.open = false
+      })
+      document.addEventListener("click", (event) => {
+        if (codePicker.open && !codePicker.contains(event.target as Node)) codePicker.open = false
+      })
+    }
+    applyCallingCode()
+
     const syncChannel = () => {
       const channel =
         root.querySelector<HTMLInputElement>("[data-contact-channel]:checked")?.dataset
           .contactChannel ?? "phone"
-      for (const input of contactInputs) {
-        const active = input.dataset.contactField === channel
-        input.hidden = !active
-        input.disabled = !active
-        input.required = active
+      for (const field of contactFields) {
+        const active = field.dataset.contactField === channel
+        field.hidden = !active
+        const controls =
+          field instanceof HTMLInputElement || field instanceof HTMLSelectElement
+            ? [field]
+            : field.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")
+        for (const control of controls) {
+          control.disabled = !active
+          if (control instanceof HTMLInputElement) control.required = active
+        }
       }
     }
 
@@ -240,7 +360,10 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       event.preventDefault()
       const data = new FormData(form)
       const email = String(data.get("email") ?? "").trim()
-      const phone = String(data.get("phone") ?? "").trim()
+      const phone = phoneWithCallingCode(
+        callingCode?.value ?? "+43",
+        String(data.get("phone") ?? ""),
+      )
       submit.disabled = true
       submit.textContent = messages.sending
 
@@ -262,7 +385,10 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
         if (!response.ok) throw new Error(result.error || messages.error)
         setStatus("success", messages.success)
         form.reset()
+        if (callingCode) callingCode.value = callingCode.dataset.defaultCode ?? "+43"
         syncChannel()
+        applyCallingCode()
+        clearCodeSearch()
         turnstile()?.reset(widgetId)
       } catch (reason) {
         setStatus(
