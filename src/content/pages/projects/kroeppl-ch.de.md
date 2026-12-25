@@ -25,7 +25,7 @@ highlights:
 artifact:
   kind: html
   src: /generated/projects/kroeppl-ch.html
-  title: kroeppl.ch architecture
+  title: "Architektur von kroeppl.ch"
   aspect: "1160 / 972"
 ---
 

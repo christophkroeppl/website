@@ -20,7 +20,7 @@ highlights:
 artifact:
   kind: html
   src: /generated/projects/bases-mcp.html
-  title: bases-mcp architecture
+  title: "Architektur von bases-mcp"
   aspect: "1435 / 700"
 ---
 

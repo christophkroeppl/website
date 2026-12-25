@@ -179,7 +179,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           <a class="link link-hover text-accent" href={privacyPath}>
             {t("contact.privacyLink")}
           </a>
-          .
+          {t("contact.privacyNoteEnd")}
         </p>
       </form>
     </div>
@@ -381,23 +381,19 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         })
-        const result = (await response.json()) as { error?: string }
-        if (!response.ok) throw new Error(result.error || messages.error)
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
         setStatus("success", messages.success)
         form.reset()
         if (callingCode) callingCode.value = callingCode.dataset.defaultCode ?? "+43"
         syncChannel()
         applyCallingCode()
         clearCodeSearch()
-        turnstile()?.reset(widgetId)
-      } catch (reason) {
-        setStatus(
-          "error",
-          reason instanceof Error && reason.message ? reason.message : messages.error,
-        )
+      } catch {
+        setStatus("error", messages.error)
       } finally {
-        submit.disabled = true
         submit.textContent = messages.send
+        // Tokens are single-use: the widget callback re-enables submit with a fresh one.
+        turnstile()?.reset(widgetId)
       }
     })
   }

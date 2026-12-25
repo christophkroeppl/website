@@ -10,6 +10,11 @@ const de = {
   "footer.links": "Links",
   "footer.legal": "Rechtliches",
   "home.title": "Christoph Kröppl",
+  "home.workEyebrow": "01 · Arbeit",
+  "home.experienceEyebrow": "02 · Werdegang",
+  "home.skillsEyebrow": "03 · Kenntnisse",
+  "home.skillsIntro": "Breite mit Tiefe an den Stellen, die zählen.",
+  "home.aboutEyebrow": "04 · Über mich",
   "impressum.title": "Impressum",
   "impressum.owner": "Inhaber",
   "impressum.notice":
@@ -30,15 +35,18 @@ const de = {
   "contact.messageHint": "Mindestens 30 Zeichen",
   "contact.success": "Nachricht gesendet. Danke!",
   "contact.error": "Fehler beim Senden. Bitte erneut versuchen.",
-  "contact.turnstile": "Bitte bestätige, dass du ein Mensch bist.",
+  "contact.turnstile": "Bitte bestätigen Sie, dass Sie ein Mensch sind.",
   "contact.reveal": "Kontaktdaten anzeigen",
   "contact.privacyNote": "Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben gemäß der",
   "contact.privacyLink": "Datenschutzerklärung",
+  "contact.privacyNoteEnd": " zu.",
   "links.email": "E-Mail",
   "links.inquiries": "Anfragen",
   "links.more": "Weiteres",
   "projects.title": "Projekte",
   "projects.eyebrow": "Open Source & Kundenarbeit",
+  "projects.description":
+    "Open-Source-Projekte und ausgewählte Arbeiten von Christoph Kröppl: MCP-Server, Deployment-Host, CLI-Plugins und diese Website.",
   "projects.single": "Projekt",
   "projects.intro":
     "Open Source, Kundenarbeit und die Werkzeuge, die dabei entstanden sind. Die Auswahl ist klein, weil ich lieber wenige Dinge zu Ende bringe.",
@@ -85,6 +93,11 @@ export const ui = {
     "footer.links": "Links",
     "footer.legal": "Legal",
     "home.title": "Christoph Kröppl",
+    "home.workEyebrow": "01 · Work",
+    "home.experienceEyebrow": "02 · Track record",
+    "home.skillsEyebrow": "03 · Skills",
+    "home.skillsIntro": "Breadth, with depth where it matters.",
+    "home.aboutEyebrow": "04 · About",
     "impressum.title": "Contact",
     "impressum.owner": "Proprietor",
     "impressum.notice":
@@ -110,11 +123,14 @@ export const ui = {
     "contact.privacyNote":
       "By submitting, you agree to the processing of your data as described in the",
     "contact.privacyLink": "Privacy Policy",
+    "contact.privacyNoteEnd": ".",
     "links.email": "Email",
     "links.inquiries": "Inquiries",
     "links.more": "More",
     "projects.title": "Projects",
     "projects.eyebrow": "Open source & client work",
+    "projects.description":
+      "Open-source projects and selected work by Christoph Kröppl: an MCP server, a deployment host, CLI plugins and this website.",
     "projects.single": "Project",
     "projects.intro":
       "Open source, client work and the tools that came out of it. The selection is small because I prefer finishing fewer things.",

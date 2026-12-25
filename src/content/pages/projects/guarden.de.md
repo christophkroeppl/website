@@ -23,7 +23,7 @@ highlights:
 artifact:
   kind: html
   src: /generated/projects/guarden.html
-  title: guarden architecture
+  title: "Architektur von guarden"
   aspect: "1210 / 1004"
 ---
 
