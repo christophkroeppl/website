@@ -2,15 +2,13 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import opentype from "opentype.js"
 import { describe, expect, it } from "vitest"
-import { fontViewBox, outline, type Font } from "../integrations/outline"
+import { fontViewBox, outline } from "../integrations/outline"
 import { revealOutlines } from "../src/generated/reveals"
 
 const buffer = readFileSync(join(process.cwd(), "src/assets/fonts/inter-latin-400.woff"))
 const font = opentype.parse(
   buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer,
-) as Font & {
-  getPath(text: string, x: number, y: number, fontSize: number): unknown
-}
+)
 
 describe("opentype reveal outlines", () => {
   it("reads the pinned font metrics", () => {
@@ -23,9 +21,9 @@ describe("opentype reveal outlines", () => {
     expect(fontViewBox(font)).toEqual({ top: -96.88, height: 121, units: 100 })
   })
 
-  it("walks glyphs into a path", () => {
+  it("draws kerned text into a path", () => {
     const result = outline(font, "AV Wien")
-    expect(result.width).toBe(406.25)
+    expect(result.width).toBe(399.41)
     expect(result.d.startsWith("M")).toBe(true)
     expect(result.d.split("M").filter(Boolean)).toHaveLength(9)
   })
@@ -36,10 +34,6 @@ describe("opentype reveal outlines", () => {
 
   it("rejects characters the bundled Latin font cannot draw", () => {
     expect(() => outline(font, "😀")).toThrow(/no glyph/)
-  })
-
-  it("pins the opentype.js substitution failure", () => {
-    expect(() => font.getPath("AV Wien", 0, 0, 100)).toThrow(/substitutionType/)
   })
 
   it("keeps the generated reveal outlines", () => {

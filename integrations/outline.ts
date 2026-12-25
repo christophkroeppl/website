@@ -7,19 +7,15 @@ export type Font = ReturnType<typeof opentype.parse>
 const UNITS = 100
 
 export function outline(font: Font, text: string): Outline {
-  const scale = UNITS / font.unitsPerEm
-  let x = 0
-  const segments: string[] = []
   for (const char of text) {
-    const glyph = font.charToGlyph(char)
-    if (!glyph || glyph.index === 0) {
+    if (font.charToGlyphIndex(char) === 0) {
       throw new Error(`outline: no glyph for "${char}" in the bundled font`)
     }
-    const segment = glyph.getPath(x, 0, UNITS).toPathData(1)
-    if (segment) segments.push(segment)
-    x += glyph.advanceWidth * scale
   }
-  return { d: segments.join(" "), width: Number(x.toFixed(2)) }
+  return {
+    d: font.getPath(text, 0, 0, UNITS).toPathData(1),
+    width: Number(font.getAdvanceWidth(text, UNITS).toFixed(2)),
+  }
 }
 
 export function fontViewBox(font: Font): ViewBox {
