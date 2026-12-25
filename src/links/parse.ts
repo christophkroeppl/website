@@ -13,56 +13,27 @@ export type LinkSource = {
 }
 
 export function parseLinkSources(env: LinkEnv): LinkSource[] {
-  const labels = labelOverrides(env)
-  const icons = iconOverrides(env)
   return Object.entries(env).flatMap(([key, raw]) => {
-    if (key.endsWith("_LABEL") || key.endsWith("_ICON")) return []
+    if (/_(?:LABEL|ICON)$/.test(key)) return []
 
-    const match = LINK_KEY.exec(key)
+    const [, order, platform] = LINK_KEY.exec(key) ?? []
     const value = raw?.trim()
-    if (!match || !value) return []
+    if (!platform || !value) return []
 
-    const [, rawOrder, platform] = match
-    if (!platform) return []
-
-    const label = labels.get(key)
-    const icon = icons.get(key)
+    const label = env[`${key}_LABEL`]?.trim()
+    const icon = env[`${key}_ICON`]?.trim()
 
     return [
       {
         key,
-        order: Number(rawOrder),
+        order: Number(order),
         href: parseHref(key, value),
         slug: platform.toLowerCase().replace(/_/g, "-"),
-        ...(label === undefined ? {} : { label }),
-        ...(icon === undefined ? {} : { icon }),
+        ...(label ? { label } : {}),
+        ...(icon ? { icon } : {}),
       },
     ]
   })
-}
-
-function labelOverrides(env: LinkEnv): Map<string, string> {
-  const labels = new Map<string, string>()
-
-  for (const [key, raw] of Object.entries(env)) {
-    if (!key.endsWith("_LABEL")) continue
-    const value = raw?.trim()
-    if (value) labels.set(key.slice(0, -"_LABEL".length), value)
-  }
-
-  return labels
-}
-
-function iconOverrides(env: LinkEnv): Map<string, string> {
-  const icons = new Map<string, string>()
-
-  for (const [key, raw] of Object.entries(env)) {
-    if (!key.endsWith("_ICON")) continue
-    const value = raw?.trim()
-    if (value) icons.set(key.slice(0, -"_ICON".length), value)
-  }
-
-  return icons
 }
 
 export function parseHref(key: string, value: string): string {

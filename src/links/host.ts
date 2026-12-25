@@ -1,6 +1,7 @@
+import { siteHost } from "../content/site"
 import { hasAssetExtension } from "./extensions"
 
-export const LINKS_HOST = "links.kroeppl.ch"
+export const LINKS_HOST = `links.${siteHost}`
 
 const SHARED_PREFIXES = ["/_astro/", "/_image/", "/fonts/", "/favicon"]
 const SHARED_PATHS = new Set(["/api/contact", "/api/contact/"])
@@ -31,16 +32,6 @@ export function linksHostPolicy(hostname: string, pathname: string): LinksHostPo
   }
 
   return { kind: "block" }
-}
-
-export function notFound(): Response {
-  return new Response("Not Found", {
-    status: 404,
-    headers: {
-      "content-type": "text/plain; charset=utf-8",
-      "x-robots-tag": "noindex",
-    },
-  })
 }
 
 function isLinksPath(pathname: string): boolean {

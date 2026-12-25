@@ -1,8 +1,6 @@
 import { defaultLocale, localeMeta, locales, type Locale } from "../i18n/locales"
 import { person } from "../content/site"
 
-export { siteUrl } from "../content/site"
-
 export function inLanguage(lang: Locale): string {
   return localeMeta[lang].bcp47
 }

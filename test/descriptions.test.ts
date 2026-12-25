@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { pageDescriptions } from "../src/content/site"
+import { ui } from "../src/i18n/ui"
 import { locales, type Locale } from "../src/i18n/locales"
 import { parseFrontmatter } from "../src/lib/frontmatter"
 
@@ -12,7 +12,7 @@ const sources = import.meta.glob("../src/content/pages/**/*.md", {
 }) as Record<string, string>
 
 function description(lang: Locale, page: (typeof pages)[number]): string {
-  if (page === "projects") return pageDescriptions.projects?.[lang] ?? ""
+  if (page === "projects") return ui[lang]["projects.description"]
   const path = `../src/content/pages/${page}/${lang}.md`
   const source = sources[path]
   expect(source, path).toBeDefined()

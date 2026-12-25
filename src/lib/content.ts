@@ -1,50 +1,55 @@
-import { getCollection, getEntry, render, type CollectionEntry } from "astro:content"
-import type { ProjectData } from "../content.config"
-import { pageDescriptions } from "../content/site"
+import { getCollection, getEntry, type CollectionEntry, type CollectionKey } from "astro:content"
 import { isLocale, type Locale } from "../i18n/locales"
 import type { PageId } from "../i18n/routes"
+import { useTranslations } from "../i18n/ui"
 
-function localeFromId(id: string): Locale {
-  const candidate = id.slice(id.lastIndexOf(".") + 1)
-  if (isLocale(candidate)) return candidate
-  throw new Error("Cannot derive locale from content id " + JSON.stringify(id))
+/** Collections with one Markdown file per locale, e.g. `cv/de.md`. */
+type PageCollection = "home" | "contact" | "cv" | "privacy" | "links"
+/** Collections with many ordered entries per locale, e.g. `skills/ai.de.md`. */
+type ListCollection = "projects" | "experience" | "skills"
+
+async function pageEntry<C extends PageCollection>(
+  collection: C,
+  lang: Locale,
+): Promise<CollectionEntry<C>> {
+  const entry = await getEntry(collection as CollectionKey, lang)
+  if (!entry) throw new Error(`No ${collection} content for locale "${lang}"`)
+  return entry as CollectionEntry<C>
 }
 
-function entrySlug(id: string): string {
-  return id.replace(/\.[^.]+$/, "")
+async function listEntries<C extends ListCollection>(
+  collection: C,
+  lang: Locale,
+): Promise<CollectionEntry<C>[]> {
+  const entries: CollectionEntry<ListCollection>[] = await getCollection(collection)
+  return entries
+    .flatMap((entry) => {
+      const [, id, locale] = /^(.+)\.([^.]+)$/.exec(entry.id) ?? []
+      if (!id || !locale || !isLocale(locale)) {
+        throw new Error(`Cannot derive locale from content id "${entry.id}"`)
+      }
+      return locale === lang ? [{ ...entry, id }] : []
+    })
+    .toSorted((a, b) => a.data.order - b.data.order) as CollectionEntry<C>[]
 }
 
-export async function cvFor(lang: Locale): Promise<CollectionEntry<"cv">> {
-  const entry = await getEntry("cv", lang)
-  if (!entry) throw new Error(`No CV content for locale "${lang}"`)
-  return entry
-}
+export const cvFor = (lang: Locale) => pageEntry("cv", lang)
+export const homeFor = (lang: Locale) => pageEntry("home", lang)
+export const contactFor = (lang: Locale) => pageEntry("contact", lang)
+export const linksFor = (lang: Locale) => pageEntry("links", lang)
+export const privacyFor = (lang: Locale) => pageEntry("privacy", lang)
 
-export async function homeFor(lang: Locale): Promise<CollectionEntry<"home">> {
-  const entry = await getEntry("home", lang)
-  if (!entry) throw new Error(`No home content for locale "${lang}"`)
-  return entry
-}
+export const rolesFor = (lang: Locale) => listEntries("experience", lang)
+export const skillsFor = (lang: Locale) => listEntries("skills", lang)
 
-export async function contactFor(lang: Locale): Promise<CollectionEntry<"contact">> {
-  const entry = await getEntry("contact", lang)
-  if (!entry) throw new Error(`No contact content for locale "${lang}"`)
-  return entry
-}
-
-export async function linksFor(lang: Locale): Promise<CollectionEntry<"links">> {
-  const entry = await getEntry("links", lang)
-  if (!entry) throw new Error(`No links content for locale "${lang}"`)
-  return entry
+export async function projectsFor(lang: Locale) {
+  const entries = await listEntries("projects", lang)
+  return entries.map((entry) => ({ ...entry, data: { ...entry.data, id: entry.id } }))
 }
 
 export async function descriptionFor(lang: Locale, page: PageId): Promise<string> {
-  const fixed = pageDescriptions[page as keyof typeof pageDescriptions]
-  if (fixed) return fixed[lang]
-
-  const entry = await getEntry(page as Exclude<PageId, keyof typeof pageDescriptions>, lang)
-  if (!entry) throw new Error(`No ${page} content for locale "${lang}"`)
-  return entry.data.description
+  if (page === "projects") return useTranslations(lang)("projects.description")
+  return (await pageEntry(page, lang)).data.description
 }
 
 export async function descriptionsFor(lang: Locale): Promise<Record<PageId, string>> {
@@ -57,41 +62,6 @@ export async function descriptionsFor(lang: Locale): Promise<Record<PageId, stri
   ])
 
   return { home, contact, cv, projects, privacy }
-}
-
-export function renderEntry(
-  entry: CollectionEntry<"cv"> | CollectionEntry<"home"> | CollectionEntry<"projects">,
-) {
-  return render(entry)
-}
-
-export async function projectsFor(
-  lang: Locale,
-): Promise<(CollectionEntry<"projects"> & { data: ProjectData })[]> {
-  const entries = await getCollection("projects")
-  return entries
-    .filter((entry) => localeFromId(entry.id) === lang)
-    .toSorted((a, b) => a.data.order - b.data.order)
-    .map((entry) => ({
-      ...entry,
-      data: { ...entry.data, id: entrySlug(entry.id) },
-    }))
-}
-
-export async function rolesFor(lang: Locale): Promise<CollectionEntry<"experience">[]> {
-  const entries = await getCollection("experience")
-  return entries
-    .filter((entry) => localeFromId(entry.id) === lang)
-    .toSorted((a, b) => a.data.order - b.data.order)
-    .map((entry) => ({ ...entry, id: entrySlug(entry.id) }))
-}
-
-export async function skillsFor(lang: Locale): Promise<CollectionEntry<"skills">[]> {
-  const entries = await getCollection("skills")
-  return entries
-    .filter((entry) => localeFromId(entry.id) === lang)
-    .toSorted((a, b) => a.data.order - b.data.order)
-    .map((entry) => ({ ...entry, id: entrySlug(entry.id) }))
 }
 
 export function pickById<T extends { id: string }>(items: T[], ids: string[], source: string): T[] {

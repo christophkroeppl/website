@@ -2,14 +2,16 @@ import { defineCollection } from "astro:content"
 import { glob } from "astro/loaders"
 import { z } from "astro/zod"
 
-const pageId = ({ entry }: { entry: string }) => entry.replace(/^.*\//, "").replace(/\.md$/, "")
+const pages = (dir: string) =>
+  glob({
+    pattern: `${dir}/*.md`,
+    base: "./src/content/pages",
+    // Keep the locale suffix: the default slugger would strip the dot in `ai.de`.
+    generateId: ({ entry }) => entry.replace(/^.*\//, "").replace(/\.md$/, ""),
+  })
 
 const privacy = defineCollection({
-  loader: glob({
-    pattern: "privacy/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("privacy"),
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1),
@@ -18,11 +20,7 @@ const privacy = defineCollection({
 })
 
 const cv = defineCollection({
-  loader: glob({
-    pattern: "cv/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("cv"),
   schema: z.object({
     description: z.string().min(1),
     headline: z.string().min(1),
@@ -64,11 +62,7 @@ const cv = defineCollection({
 })
 
 const skills = defineCollection({
-  loader: glob({
-    pattern: "skills/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("skills"),
   schema: z.object({
     label: z.string().min(1),
     items: z.array(z.string().min(1)).min(1),
@@ -77,11 +71,7 @@ const skills = defineCollection({
 })
 
 const experience = defineCollection({
-  loader: glob({
-    pattern: "experience/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("experience"),
   schema: z.object({
     org: z.string().min(1),
     title: z.string().min(1),
@@ -134,22 +124,14 @@ const projectSchema = z.object({
 })
 
 const projects = defineCollection({
-  loader: glob({
-    pattern: "projects/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("projects"),
   schema: projectSchema,
 })
 
 export type ProjectData = z.infer<typeof projectSchema> & { id: string }
 
 const home = defineCollection({
-  loader: glob({
-    pattern: "home/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("home"),
   schema: z.object({
     description: z.string().min(1),
     eyebrow: z.string().min(1),
@@ -175,11 +157,7 @@ const home = defineCollection({
 })
 
 const contact = defineCollection({
-  loader: glob({
-    pattern: "contact/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("contact"),
   schema: z.object({
     title: z.string().min(1),
     description: z.string().min(1),
@@ -189,11 +167,7 @@ const contact = defineCollection({
 })
 
 const links = defineCollection({
-  loader: glob({
-    pattern: "links/*.md",
-    base: "./src/content/pages",
-    generateId: pageId,
-  }),
+  loader: pages("links"),
   schema: z.object({
     description: z.string().min(1),
     lines: z.array(z.string().min(1)).min(1),

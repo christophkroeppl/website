@@ -14,7 +14,6 @@ import type { ProjectData } from "../src/content.config"
 import { person } from "../src/content/site"
 import { links } from "../src/generated/links"
 import { pagePaths } from "../src/i18n/routes"
-import { buildTime } from "../src/lib/build-time"
 import { siteUrl } from "../src/content/site"
 
 const url = `${siteUrl}${pagePaths.projects.de}`
@@ -129,13 +128,6 @@ describe("webPageNode", () => {
   it("omits the description when there is none", () => {
     const node = webPageNode({ lang: "de", page: "home", title: "Titel", url })
     expect("description" in node).toBe(false)
-  })
-
-  it("stamps the page with the build time", () => {
-    const node = webPageNode({ lang: "de", page: "home", title: "Titel", url })
-
-    expect(node.dateModified).toBe(buildTime)
-    expect(node.dateModified).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
   })
 })
 

@@ -1,6 +1,6 @@
 import type { AstroIntegration } from "astro"
+import { loadEnv } from "vite"
 import { buildContext, emitGenerated } from "./build"
-import { loadBuildEnv } from "./build-env"
 import { resolveIcon } from "./icons"
 import { buildLinks } from "../src/links/build"
 import { parseLinkSources } from "../src/links/parse"
@@ -37,7 +37,7 @@ export function links(): AstroIntegration {
     hooks: {
       "astro:config:setup": async ({ command, config, logger }) => {
         const { root, mode } = buildContext(config.root, command)
-        const env = loadBuildEnv(mode, root)
+        const env = loadEnv(mode, root, "")
         const probing = command === "build" || command === "dev"
         const parsed = await buildLinks({
           sources: parseLinkSources(env),

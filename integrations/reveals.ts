@@ -2,11 +2,11 @@ import fs from "node:fs"
 import path from "node:path"
 import opentype from "opentype.js"
 import type { AstroIntegration } from "astro"
+import { loadEnv } from "vite"
 import { locales, type Locale } from "../src/i18n/config"
 import { useTranslations } from "../src/i18n/ui"
 import { reveals } from "../src/reveals/registry"
 import { buildContext, emitGenerated, type BuildContext } from "./build"
-import { loadBuildEnv } from "./build-env"
 import { fontViewBox, outline, type Font, type Outline } from "./outline"
 
 const FONT_FILE = "src/assets/fonts/inter-latin-400.woff"
@@ -70,7 +70,7 @@ export function revealOutlines(): AstroIntegration {
     hooks: {
       "astro:config:setup": ({ command, config }) => {
         const ctx = buildContext(config.root, command)
-        generateReveals(ctx, loadBuildEnv(ctx.mode, ctx.root))
+        generateReveals(ctx, loadEnv(ctx.mode, ctx.root, ""))
       },
     },
   }

@@ -1,15 +1,149 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro"
-import HomePage from "../components/pages/HomePage.astro"
 import { getLocale } from "virtual:astro-localized-routes"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import Section from "../components/Section.astro"
+import ProofGrid from "../components/ProofGrid.astro"
+import ProjectCarousel from "../components/ProjectCarousel.astro"
+import Timeline from "../components/Timeline.astro"
+import SkillsList from "../components/SkillsList.astro"
+import ContactCta from "../components/ContactCta.astro"
+import ContactTrigger from "../components/ContactTrigger.astro"
+import { render } from "astro:content"
+import { homePageData } from "../lib/page-data"
+import { pathFor } from "../i18n/routes"
 import { useTranslations } from "../i18n/ui"
-import { pageTitleKey } from "../i18n/routes"
-import { descriptionFor } from "../lib/content"
 
 const lang = getLocale(Astro)
 const t = useTranslations(lang)
+const { entry, home, projects, skills, contact, latest } = await homePageData(lang)
+const { Content: AboutParagraphs } = await render(entry)
 ---
 
-<BaseLayout title={t(pageTitleKey.home)} description={await descriptionFor(lang, "home")}>
-  <HomePage lang={lang} />
+<BaseLayout>
+  <section>
+    <div class="page-container pb-14 pt-12 sm:pb-20 sm:pt-20">
+      <p class="eyebrow">{home.eyebrow}</p>
+      <h1 class="mt-4 max-w-4xl text-5xl font-semibold tracking-[-0.045em] text-balance sm:text-7xl">
+        {home.title}
+      </h1>
+
+      <div class="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+        <div class="max-w-2xl space-y-4">
+          <p class="text-lg leading-relaxed text-base-content/75">{home.lead}</p>
+          <p class="text-base leading-relaxed text-base-content/65" set:html={home.secondary} />
+        </div>
+        <div class="flex flex-wrap items-center gap-3 lg:justify-end">
+          <ContactTrigger label={contact.cta} />
+          <a class="btn btn-outline btn-accent" href={pathFor("projects", lang)}>
+            {home.projectsCta}
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-12 sm:mt-16">
+        <ProofGrid items={home.proof} />
+      </div>
+    </div>
+  </section>
+
+  <Section id="work" eyebrow={t("home.workEyebrow")} title={home.workTitle} intro={home.workIntro}>
+    <div slot="action" class="grid w-full grid-cols-[1fr_auto_1fr] items-center sm:block">
+      <button
+        type="button"
+        class="btn btn-sm btn-circle btn-outline btn-accent justify-self-center sm:hidden"
+        data-carousel-prev
+        aria-label={t("projects.previous")}
+        disabled
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 19-7-7 7-7" />
+        </svg>
+      </button>
+      <a class="btn btn-outline btn-accent shrink-0" href={pathFor("projects", lang)}>
+        {home.projectsCta}
+      </a>
+      <button
+        type="button"
+        class="btn btn-sm btn-circle btn-outline btn-accent justify-self-center sm:hidden"
+        data-carousel-next
+        aria-label={t("projects.next")}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m9 5 7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+    <ProjectCarousel
+      projects={projects}
+      lang={lang}
+      basePath={pathFor("projects", lang)}
+      label={home.workTitle}
+    />
+  </Section>
+
+  <Section
+    id="experience"
+    eyebrow={t("home.experienceEyebrow")}
+    title={`${latest.data.title} · ${latest.data.org}`}
+  >
+    <a slot="action" class="btn btn-outline btn-accent shrink-0" href={pathFor("cv", lang)}>
+      {home.cvCta}
+    </a>
+    <Timeline roles={[latest]} compact />
+  </Section>
+
+  <Section
+    id="skills"
+    eyebrow={t("home.skillsEyebrow")}
+    title={t("cv.skills")}
+    intro={t("home.skillsIntro")}
+    tone="primary"
+  >
+    <SkillsList groups={skills.map((group) => group.data)} />
+  </Section>
+
+  <Section id="about" eyebrow={t("home.aboutEyebrow")} title={home.aboutTitle}>
+    <div class="grid gap-10 md:grid-cols-[1fr_16rem]">
+      <div class="max-w-2xl space-y-5 text-base leading-relaxed text-base-content/70">
+        <AboutParagraphs />
+      </div>
+      <div class="flex h-full flex-col justify-between gap-6 rounded-r-box border-l-2 border-primary bg-primary/5 p-5">
+        <blockquote class="text-lg leading-relaxed text-base-content/75">
+          {home.aboutQuote}
+        </blockquote>
+        <a
+          class="btn btn-soft btn-primary self-end"
+          href="https://grugbrain.dev/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {home.philosophyCta} ↗
+        </a>
+      </div>
+    </div>
+  </Section>
+
+  <ContactCta />
 </BaseLayout>

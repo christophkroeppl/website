@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { MACHINE_CACHE, NO_STORE } from "../src/lib/cache"
+import { MACHINE_CACHE, NO_STORE } from "../src/lib/responses"
 
 vi.mock("../src/generated/reveals", () => ({
   revealOutlines: {

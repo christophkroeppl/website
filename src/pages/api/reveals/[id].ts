@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro"
 import { revealOutlines, type GeneratedReveal } from "../../../generated/reveals"
 import { isLocale } from "../../../i18n/locales"
-import { MACHINE_CACHE, NO_STORE } from "../../../lib/cache"
+import { MACHINE_CACHE, NO_STORE } from "../../../lib/responses"
 
 function respond(status: number, body?: unknown, cache = NO_STORE) {
   return new Response(body === undefined ? null : JSON.stringify(body), {

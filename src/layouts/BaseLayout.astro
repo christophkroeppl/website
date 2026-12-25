@@ -5,16 +5,15 @@ import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
 import { getLocale } from "virtual:astro-localized-routes"
 import { llmsPath } from "../i18n/locales"
-import { activePage } from "../i18n/routes"
+import { activePage, pageTitleKey } from "../i18n/routes"
 import { useTranslations } from "../i18n/ui"
 import { og, person } from "../content/site"
 import { personData } from "../lib/person-data"
-import { canonicalFor } from "../lib/canonical"
-import { formatPageTitle, inLanguage, ogLocale, otherLocale, siteUrl } from "../lib/seo"
-import { markdownPath } from "../lib/urls"
+import { descriptionFor } from "../lib/content"
+import { formatPageTitle, inLanguage, ogLocale, otherLocale } from "../lib/seo"
+import { absoluteUrl, canonicalFor, markdownPath, pageAlternates } from "../lib/urls"
 import { pageMeta } from "../lib/page-meta"
 import { ogImagePath } from "../lib/og-image"
-import { pageAlternates } from "../lib/alternates"
 import {
   breadcrumbNode,
   graph,
@@ -25,71 +24,46 @@ import {
 } from "../lib/schema"
 
 interface Props {
+  /** Defaults to the title of the current page; required for pages outside the route table. */
   title?: string
   description?: string
-  image?: string
-  noindex?: boolean
   schema?: Node[]
 }
 
-const { title = person.name, description, image, noindex = false, schema = [] } = Astro.props
 const lang = getLocale(Astro)
 const t = useTranslations(lang)
+// Only pages in the route table are indexable; error pages render without a page id.
 const page = activePage(Astro.url.pathname)
-const meta = page ? pageMeta[page] : undefined
-const site = Astro.site ?? new URL(siteUrl)
-const canonical = page ? canonicalFor(page, lang) : new URL(Astro.url.pathname, site).href
-const metaDescription = description
-const pageTitle = formatPageTitle(title)
-const brandImage = ogImagePath(lang)
-const ogImage = new URL(image ?? brandImage, site).href
-const ogImageAlt = image ? pageTitle : `${person.name} — ${og.subtitle[lang]}`
-const alternates =
-  noindex || !page
-    ? []
-    : pageAlternates(page).map((alternate) => ({
-        hreflang: alternate.hreflang,
-        href: new URL(alternate.path, site).href,
-      }))
-const xDefault = alternates.find((alternate) => alternate.hreflang === "x-default")?.href
+const meta = page && pageMeta[page]
 const {
-  knowsAbout,
-  knowsLanguage,
-  description: homeDescription,
-  employers,
-} = await personData(lang)
-const structuredData = noindex
-  ? undefined
-  : graph([
-      personNode(lang, {
-        knowsAbout,
-        knowsLanguage,
-        description: homeDescription,
-        employers,
-        ...(meta?.personMainEntityOfPage ? { mainEntityOfPage: `${canonical}#webpage` } : {}),
-      }),
-      websiteNode(),
-      ...(page
-        ? [
-            webPageNode({
-              lang,
-              page,
-              title: pageTitle,
-              ...(metaDescription ? { description: metaDescription } : {}),
-              url: canonical,
-            }),
-            breadcrumbNode({ lang, page, title, url: canonical }),
-          ]
-        : []),
-      ...schema,
-    ])
-const markdownAlternate =
-  !noindex && page ? new URL(markdownPath(lang, page), site).href : undefined
-const describedbyPath = llmsPath(lang)
-const ogLocaleAlternate = ogLocale(otherLocale(lang))
-const nameParts = page === "home" ? person.name.split(" ") : []
-const firstName = nameParts[0] ?? ""
-const lastName = nameParts.slice(1).join(" ")
+  title = page ? t(pageTitleKey[page]) : person.name,
+  description = page && (await descriptionFor(lang, page)),
+  schema = [],
+} = Astro.props
+const pageTitle = formatPageTitle(title)
+const canonical = page && canonicalFor(page, lang)
+const ogImage = absoluteUrl(ogImagePath(lang))
+const ogImageAlt = `${person.name} — ${og.subtitle[lang]}`
+
+const structuredData =
+  page &&
+  canonical &&
+  graph([
+    personNode(lang, {
+      ...(await personData(lang)),
+      ...(meta?.personMainEntityOfPage ? { mainEntityOfPage: `${canonical}#webpage` } : {}),
+    }),
+    websiteNode(),
+    webPageNode({
+      lang,
+      page,
+      title: pageTitle,
+      ...(description ? { description } : {}),
+      url: canonical,
+    }),
+    breadcrumbNode({ lang, page, title, url: canonical }),
+    ...schema,
+  ])
 ---
 
 <!doctype html>
@@ -98,32 +72,36 @@ const lastName = nameParts.slice(1).join(" ")
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    {metaDescription && <meta name="description" content={metaDescription} />}
-    {noindex && <meta name="robots" content="noindex" />}
-    {!noindex && <link rel="canonical" href={canonical} />}
-    {markdownAlternate && <link rel="alternate" type="text/markdown" href={markdownAlternate} />}
-    {alternates.map((alternate) => (
-      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
-    ))}
-    {xDefault && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+    {description && <meta name="description" content={description} />}
+    {page ? (
+      <>
+        <link rel="canonical" href={canonical} />
+        <link rel="alternate" type="text/markdown" href={absoluteUrl(markdownPath(lang, page))} />
+        {pageAlternates(page).map(({ hreflang, href }) => (
+          <link rel="alternate" hreflang={hreflang} href={href} />
+        ))}
+        <link rel="sitemap" type="application/xml" href={absoluteUrl("/sitemap.xml")} />
+        <link rel="describedby" type="text/plain" href={absoluteUrl(llmsPath(lang))} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:locale:alternate" content={ogLocale(otherLocale(lang))} />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
     <meta property="og:type" content={meta?.ogType ?? "website"} />
     <meta property="og:title" content={pageTitle} />
-    {metaDescription && <meta property="og:description" content={metaDescription} />}
-    {!noindex && <meta property="og:url" content={canonical} />}
+    {description && <meta property="og:description" content={description} />}
     <meta property="og:image" content={ogImage} />
-    {!image && <meta property="og:image:width" content="1200" />}
-    {!image && <meta property="og:image:height" content="630" />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta property="og:site_name" content={person.name} />
     <meta property="og:locale" content={ogLocale(lang)} />
-    {meta?.profileName && <meta property="profile:first_name" content={firstName} />}
-    {meta?.profileName && <meta property="profile:last_name" content={lastName} />}
-    {!noindex && alternates.length > 0 && (
-      <meta property="og:locale:alternate" content={ogLocaleAlternate} />
-    )}
+    {meta?.profileName && <meta property="profile:first_name" content={person.firstName} />}
+    {meta?.profileName && <meta property="profile:last_name" content={person.lastName} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
-    {metaDescription && <meta name="twitter:description" content={metaDescription} />}
+    {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
     {structuredData && (
@@ -131,12 +109,6 @@ const lastName = nameParts.slice(1).join(" ")
         type="application/ld+json"
         set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       />
-    )}
-    {!noindex && (
-      <link rel="sitemap" type="application/xml" href={new URL("/sitemap.xml", site).href} />
-    )}
-    {!noindex && (
-      <link rel="describedby" type="text/plain" href={new URL(describedbyPath, site).href} />
     )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <Font cssVariable="--font-inter" preload />

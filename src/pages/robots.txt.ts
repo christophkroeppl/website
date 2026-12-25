@@ -1,13 +1,7 @@
 import type { APIRoute } from "astro"
-import { MACHINE_CACHE } from "../lib/cache"
 import { robotsTxt } from "../lib/crawl"
+import { machineResponse } from "../lib/responses"
 
 export const prerender = false
 
-export const GET: APIRoute = () =>
-  new Response(robotsTxt(), {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": MACHINE_CACHE,
-    },
-  })
+export const GET: APIRoute = () => machineResponse(robotsTxt(), "text/plain")

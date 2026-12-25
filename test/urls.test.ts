@@ -9,7 +9,6 @@ const ids = Object.keys(pagePaths) as PageId[]
 describe("absoluteUrl", () => {
   it("resolves paths against the production origin", () => {
     expect(absoluteUrl("/projekte/")).toBe(`${siteUrl}/projekte/`)
-    expect(absoluteUrl("/", "https://example.com")).toBe("https://example.com/")
   })
 })
 

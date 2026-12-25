@@ -1,7 +1,9 @@
 ---
 import ImageCompare from "./ImageCompare.astro"
 import LazyIframe from "./LazyIframe.astro"
+import { getLocale } from "virtual:astro-localized-routes"
 import type { ProjectData } from "../content.config"
+import { useTranslations } from "../i18n/ui"
 
 interface Props {
   project: ProjectData
@@ -9,6 +11,7 @@ interface Props {
 }
 
 const { project, index } = Astro.props
+const t = useTranslations(getLocale(Astro))
 ---
 
 <article id={project.id} class="scroll-mt-24 section-rule py-14 first:border-t-0 first:pt-0">
@@ -44,7 +47,7 @@ const { project, index } = Astro.props
       <dl class="space-y-6">
         <div>
           <dt class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-base-content/65">
-            Stack
+            {t("md.stack")}
           </dt>
           <dd class="mt-2 flex flex-wrap gap-1.5">
             {project.stack.map((item) => (
@@ -54,13 +57,13 @@ const { project, index } = Astro.props
         </div>
         <div>
           <dt class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-base-content/65">
-            Status
+            {t("md.status")}
           </dt>
           <dd class="mt-2 text-base-content/70">{project.status}</dd>
         </div>
         <div>
           <dt class="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-base-content/65">
-            Links
+            {t("md.links")}
           </dt>
           <dd class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
             {project.links.map((link) => (

@@ -3,7 +3,6 @@ import ProjectCard from "./ProjectCard.astro"
 import ProjectSlide from "./ProjectSlide.astro"
 import type { ProjectData } from "../content.config"
 import type { Locale } from "../i18n/locales"
-import { projectPosition, splitProjects } from "../lib/projects"
 
 interface Props {
   projects: { data: ProjectData }[]
@@ -14,7 +13,7 @@ interface Props {
 
 const { projects, lang, basePath, label } = Astro.props
 const count = projects.length
-const { featured } = splitProjects(projects)
+const featured = projects.slice(0, 3)
 ---
 
 <div class="relative -mx-4 min-w-0 sm:hidden" data-carousel-root>
@@ -30,7 +29,7 @@ const { featured } = splitProjects(projects)
         <ProjectSlide
           project={project.data}
           lang={lang}
-          index={projectPosition(0, index)}
+          index={index + 1}
           total={count}
           href={`${basePath}#${project.data.id}`}
         />
@@ -44,7 +43,7 @@ const { featured } = splitProjects(projects)
     <ProjectCard
       project={project.data}
       lang={lang}
-      index={projectPosition(0, index)}
+      index={index + 1}
       href={`${basePath}#${project.data.id}`}
     />
   ))}

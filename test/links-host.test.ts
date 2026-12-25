@@ -7,12 +7,11 @@ function kind(host: string, pathname: string) {
 }
 
 const linksHost = `links.${siteHost}`
-const wwwHost = `www.${siteHost}`
 
 describe("linksHostPolicy", () => {
   it("passes every path without noindex on other hostnames", () => {
     for (const pathname of ["/", "/links/", "/impressum/", "/en/"]) {
-      for (const host of [siteHost, wwwHost, "website.example.workers.dev"]) {
+      for (const host of [siteHost, "website.example.workers.dev"]) {
         expect(linksHostPolicy(host, pathname)).toEqual({ kind: "pass", noindex: false })
       }
     }

@@ -1,18 +1,15 @@
-import { getEntry } from "astro:content"
 import { person } from "../content/site"
 import { pathFor, type PageId } from "../i18n/routes"
 import type { Locale } from "../i18n/locales"
 import { useTranslations } from "../i18n/ui"
 import { firstLinkHref } from "../links/urls"
-import { contactFor, descriptionFor, projectsFor } from "./content"
-import { canonicalFor } from "./canonical"
-import { homeComposition } from "./home-composition"
-import { cvPageData } from "./page-data"
+import { contactFor, descriptionFor, privacyFor, projectsFor } from "./content"
+import { cvPageData, homePageData } from "./page-data"
 import { cvSections } from "./page-sections"
 import { RIS_MEDIA_LAW_LABEL, RIS_MEDIA_LAW_URL } from "./page-facts"
 import { formatPageTitle, inLanguage } from "./seo"
 import { inline, renderFrontmatter, stripFrontmatter } from "./text"
-import { absoluteUrl } from "./urls"
+import { absoluteUrl, canonicalFor } from "./urls"
 
 function bullets(items: string[]): string {
   return items.map((item) => `- ${inline(item)}`).join("\n")
@@ -47,7 +44,8 @@ async function document({
 }
 
 async function homeBody(lang: Locale): Promise<string> {
-  const { home, projects, skills, latest, paragraphs, titles } = await homeComposition(lang)
+  const t = useTranslations(lang)
+  const { entry, home, projects, skills, latest } = await homePageData(lang)
 
   return document({
     lang,
@@ -59,31 +57,32 @@ async function homeBody(lang: Locale): Promise<string> {
       "",
       inline(home.secondary),
       "",
-      `## ${titles.stats}`,
+      `## ${t("md.stats")}`,
       "",
       ...home.proof.map((item) => `- **${item.value}** — ${inline(item.label)}`),
       "",
-      `## ${titles.work}`,
+      `## ${home.workTitle}`,
       "",
       ...projects.map(
         (project) =>
           `- [${inline(project.data.name)}](${absoluteUrl(pathFor("projects", lang))}#${project.data.id}): ${inline(project.data.tagline)}`,
       ),
       "",
-      `## ${titles.experienceHeading}`,
+      `## ${t("cv.experience")}`,
       "",
       `- **${inline(latest.data.title)}**, ${inline(latest.data.org)} (${latest.data.period}): ${inline(latest.data.summary)}`,
       "",
-      `## ${titles.skills}`,
+      `## ${t("cv.skills")}`,
       "",
       ...skills.map(
         (group) =>
           `- **${inline(group.data.label)}**: ${group.data.items.map((item) => inline(item)).join("; ")}`,
       ),
       "",
-      `## ${titles.about}`,
+      `## ${home.aboutTitle}`,
       "",
-      ...paragraphs.flatMap((paragraph) => [inline(paragraph), ""]),
+      inline(stripFrontmatter(entry.body ?? "")),
+      "",
       `> ${inline(home.aboutQuote)}`,
       "",
       ...(await contactSection(lang)),
@@ -149,7 +148,7 @@ function cvSectionMarkdown(
   data: Awaited<ReturnType<typeof cvPageData>>,
   t: ReturnType<typeof useTranslations>,
 ): string[] {
-  const { entry, orderedRoles, orderedSkills } = data
+  const { entry, roles, skills } = data
 
   switch (section.key) {
     case "profile":
@@ -158,7 +157,7 @@ function cvSectionMarkdown(
       return [
         `## ${t(section.titleKey)}`,
         "",
-        ...orderedRoles.flatMap((role) => [
+        ...roles.flatMap((role) => [
           `### ${inline(role.data.title)} — ${inline(role.data.org)}`,
           "",
           ...(role.data.orgNote ? [inline(role.data.orgNote), ""] : []),
@@ -174,7 +173,7 @@ function cvSectionMarkdown(
       return [
         `## ${t(section.titleKey)}`,
         "",
-        ...orderedSkills.map(
+        ...skills.map(
           (group) =>
             `- **${inline(group.data.label)}**: ${group.data.items.map((item) => inline(item)).join("; ")}`,
         ),
@@ -225,7 +224,8 @@ function cvSectionMarkdown(
 
 async function cvBody(lang: Locale): Promise<string> {
   const t = useTranslations(lang)
-  const { entry, roles, skills, orderedRoles, orderedSkills } = await cvPageData(lang)
+  const data = await cvPageData(lang)
+  const { entry } = data
   const github = firstLinkHref("github")
   const linkedin = firstLinkHref("linkedin")
 
@@ -243,17 +243,14 @@ async function cvBody(lang: Locale): Promise<string> {
         .filter(Boolean)
         .join(" · "),
       "",
-      ...cvSections.flatMap((section) =>
-        cvSectionMarkdown(section, { entry, roles, skills, orderedRoles, orderedSkills }, t),
-      ),
+      ...cvSections.flatMap((section) => cvSectionMarkdown(section, data, t)),
       ...(await contactSection(lang)),
     ],
   })
 }
 
 async function privacyBody(lang: Locale): Promise<string> {
-  const entry = await getEntry("privacy", lang)
-  if (!entry) throw new Error(`Missing privacy content for ${lang}`)
+  const entry = await privacyFor(lang)
 
   return document({
     lang,

@@ -5,6 +5,7 @@ export default defineConfig({
   worker: {
     name: "website",
     compatibilityDate: "2026-11-22",
+    // www only keeps its proxied DNS record here; a Redirect Rule on the zone sends it to the apex.
     domains: [siteHost, `www.${siteHost}`, `links.${siteHost}`],
     previewUrls: true,
     env: {

@@ -1,25 +1,39 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro"
-import ProjectsPage from "../components/pages/ProjectsPage.astro"
 import { getLocale } from "virtual:astro-localized-routes"
-import { useTranslations } from "../i18n/ui"
-import { pageTitleKey, pathFor } from "../i18n/routes"
-import { descriptionFor, projectsFor } from "../lib/content"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import PageHeader from "../components/PageHeader.astro"
+import CaseStudy from "../components/CaseStudy.astro"
+import ContactCta from "../components/ContactCta.astro"
+import { render } from "astro:content"
+import { projectsFor } from "../lib/content"
 import { itemListNode, projectNode } from "../lib/schema"
-import { absoluteUrl } from "../lib/urls"
+import { canonicalFor } from "../lib/urls"
+import { useTranslations } from "../i18n/ui"
 
 const lang = getLocale(Astro)
 const t = useTranslations(lang)
-const url = absoluteUrl(pathFor("projects", lang))
-const projects = await projectsFor(lang)
-const nodes = projects.map((project) => projectNode(project.data, url))
-const schema = [...nodes, itemListNode(nodes, url)]
+const entries = await projectsFor(lang)
+const projects = await Promise.all(
+  entries.map(async (entry) => ({ entry, ...(await render(entry)) })),
+)
+const url = canonicalFor("projects", lang)
+const nodes = entries.map((entry) => projectNode(entry.data, url))
 ---
 
-<BaseLayout
-  title={t(pageTitleKey.projects)}
-  description={await descriptionFor(lang, "projects")}
-  schema={schema}
->
-  <ProjectsPage lang={lang} />
+<BaseLayout schema={[...nodes, itemListNode(nodes, url)]}>
+  <PageHeader
+    eyebrow={t("projects.eyebrow")}
+    title={t("projects.title")}
+    lead={t("projects.intro")}
+  />
+
+  <div class="page-container section-rule py-14 sm:py-20">
+    {projects.map(({ entry, Content }, index) => (
+      <CaseStudy project={entry.data} index={index + 1}>
+        <Content />
+      </CaseStudy>
+    ))}
+  </div>
+
+  <ContactCta />
 </BaseLayout>

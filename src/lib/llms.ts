@@ -1,4 +1,4 @@
-import { pagePaths, pageTitleKey, type PageId } from "../i18n/routes"
+import { pageIds, pageTitleKey, type PageId } from "../i18n/routes"
 import { languages, localePrefix, type Locale } from "../i18n/locales"
 import { useTranslations } from "../i18n/ui"
 import { person } from "../content/site"
@@ -6,16 +6,14 @@ import { links } from "../generated/links"
 import { isProfile } from "./schema"
 import { otherLocale } from "./seo"
 import { stripFrontmatter } from "./text"
-import { absoluteUrl, markdownPath } from "./urls"
-
-const pages = Object.keys(pagePaths) as PageId[]
+import { absoluteUrl, canonicalFor, markdownPath } from "./urls"
 
 export function pageTitle(lang: Locale, page: PageId): string {
   return useTranslations(lang)(pageTitleKey[page])
 }
 
 function entries(lang: Locale, descriptions: Record<PageId, string>): string[] {
-  return pages.map(
+  return pageIds.map(
     (page) =>
       `- [${pageTitle(lang, page)}](${absoluteUrl(markdownPath(lang, page))}): ${descriptions[page]}`,
   )
@@ -82,8 +80,8 @@ export async function llmsFull(lang: Locale): Promise<string> {
   const descriptions = await descriptionsFor(lang)
   const header = headerLines(lang, descriptions.home, false).join("\n")
   const documents = await Promise.all(
-    pages.map(async (page) => ({
-      url: absoluteUrl(pagePaths[page][lang]),
+    pageIds.map(async (page) => ({
+      url: canonicalFor(page, lang),
       markdown: await pageMarkdown(lang, page),
     })),
   )

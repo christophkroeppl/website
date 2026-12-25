@@ -1,54 +1,30 @@
 import type { APIRoute } from "astro"
-import { localePrefix, locales, type Locale } from "../i18n/locales"
-import { MACHINE_CACHE, NO_STORE } from "../lib/cache"
+import { localePrefix, locales } from "../i18n/locales"
 import { descriptionsFor } from "../lib/content"
 import { llmsFull, llmsIndex } from "../lib/llms"
+import { machineResponse, notFound } from "../lib/responses"
 import { otherLocale } from "../lib/seo"
 
 export const prerender = false
 
-const routes = Object.fromEntries(
-  locales.flatMap((lang) => {
-    const prefix = localePrefix(lang).replace(/^\//, "")
-    const slug = (name: string) => (prefix ? `${prefix}/${name}` : name)
-    return [
-      [slug("llms"), { lang, full: false }],
-      [slug("llms-full"), { lang, full: true }],
-    ] as const
-  }),
-) as Record<string, { lang: Locale; full: boolean }>
-
 export const GET: APIRoute = async ({ params }) => {
-  const route = routes[params.slug ?? ""]
+  const path = `/${params.slug}.txt`
+  const lang = locales.find((locale) => path.startsWith(`${localePrefix(locale)}/llms`))
 
-  if (!route) {
-    return new Response("Not Found", {
-      status: 404,
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": NO_STORE,
-        "X-Robots-Tag": "noindex",
-      },
+  if (lang && path === `${localePrefix(lang)}/llms-full.txt`) {
+    // Repeats every page, so keep it out of search results like the Markdown twins.
+    return machineResponse(await llmsFull(lang), "text/plain", {
+      "x-robots-tag": "noindex, follow",
     })
   }
 
-  if (route.full) {
-    return new Response(await llmsFull(route.lang), {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": MACHINE_CACHE,
-      },
-    })
+  if (lang && path === `${localePrefix(lang)}/llms.txt`) {
+    const [own, other] = await Promise.all([
+      descriptionsFor(lang),
+      descriptionsFor(otherLocale(lang)),
+    ])
+    return machineResponse(llmsIndex(lang, own, other), "text/plain")
   }
 
-  const descriptions = await descriptionsFor(route.lang)
-  const otherDescriptions = await descriptionsFor(otherLocale(route.lang))
-  const body = llmsIndex(route.lang, descriptions, otherDescriptions)
-
-  return new Response(body, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": MACHINE_CACHE,
-    },
-  })
+  return notFound()
 }

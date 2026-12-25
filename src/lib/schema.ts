@@ -3,10 +3,9 @@ import { pathFor, type PageId } from "../i18n/routes"
 import { defaultLocale, type Locale } from "../i18n/locales"
 import { programmingLanguages } from "../content/programming-languages"
 import { person } from "../content/site"
-import { pick } from "../content/types"
 import type { ProjectData } from "../content.config"
-import { buildTime } from "./build-time"
 import { pageMeta, type PageMeta } from "./page-meta"
+import type { PersonData } from "./person-data"
 import { inLanguage } from "./seo"
 import { absoluteUrl } from "./urls"
 
@@ -63,13 +62,7 @@ export function personNode(
     description,
     employers,
     mainEntityOfPage,
-  }: {
-    knowsAbout: string[]
-    knowsLanguage: string[]
-    description: string
-    employers: string[]
-    mainEntityOfPage?: string
-  },
+  }: PersonData & { mainEntityOfPage?: string },
 ): Node {
   return makeNode(
     "Person",
@@ -77,13 +70,13 @@ export function personNode(
       name: person.name,
       url: absoluteUrl(pathFor("home", defaultLocale)),
       description,
-      jobTitle: pick(lang, person.jobTitle),
+      jobTitle: person.jobTitle[lang],
       knowsAbout,
       knowsLanguage,
       alumniOf: employers.map((name) => ({ "@type": "Organization", name })),
       address: {
         "@type": "PostalAddress",
-        addressLocality: pick(lang, person.addressLocality),
+        addressLocality: person.addressLocality[lang],
         addressCountry: "AT",
       },
       sameAs: links.map((link) => link.href).filter(isProfile),
@@ -131,7 +124,6 @@ export function webPageNode({
     {
       url,
       name: title,
-      dateModified: buildTime,
       ...(description ? { description } : {}),
       inLanguage: inLanguage(lang),
       isPartOf: { "@id": websiteId },

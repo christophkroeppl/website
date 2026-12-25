@@ -25,6 +25,8 @@ export const pageRoutes = {
 
 export type PageId = keyof typeof pageRoutes
 
+export const pageIds = Object.keys(pageRoutes) as PageId[]
+
 function pagePath(route: RouteKey, lang: Locale): string {
   const prefix = lang === defaultLocale ? "" : "/" + lang
   const raw = prefix + localizedRoutes[route][lang]
@@ -32,7 +34,7 @@ function pagePath(route: RouteKey, lang: Locale): string {
 }
 
 export const pagePaths = Object.fromEntries(
-  (Object.keys(pageRoutes) as PageId[]).map((page) => [
+  pageIds.map((page) => [
     page,
     Object.fromEntries(locales.map((lang) => [lang, pagePath(pageRoutes[page], lang)])),
   ]),
@@ -52,7 +54,5 @@ export function pathFor(page: PageId, lang: Locale): string {
 
 export function activePage(pathname: string): PageId | undefined {
   const normalized = pathname.endsWith("/") ? pathname : pathname + "/"
-  return (Object.keys(pagePaths) as PageId[]).find((page) =>
-    locales.some((lang) => pagePaths[page][lang] === normalized),
-  )
+  return pageIds.find((page) => locales.some((lang) => pagePaths[page][lang] === normalized))
 }
