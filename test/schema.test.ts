@@ -67,12 +67,6 @@ const project: ProjectData = {
     { label: "GitHub", href: "https://github.com/example/bases-mcp" },
   ],
   highlights: ["Sechs Tools."],
-  artifact: {
-    kind: "html",
-    src: "/generated/projects/bases-mcp.html",
-    title: "bases-mcp",
-    aspect: "16/10",
-  },
 }
 
 describe("personNode", () => {

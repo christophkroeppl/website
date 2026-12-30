@@ -84,25 +84,6 @@ const experience = defineCollection({
   }),
 })
 
-const projectArtifact = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("html"),
-    src: z.string().min(1),
-    title: z.string().min(1),
-    aspect: z.string().default("16/10"),
-  }),
-  z.object({
-    kind: z.literal("compare"),
-    before: z.string().min(1),
-    after: z.string().min(1),
-    beforeLabel: z.string().min(1),
-    afterLabel: z.string().min(1),
-    caption: z.string().min(1),
-    aspect: z.string().default("16/10"),
-    orientation: z.enum(["horizontal", "vertical"]).default("horizontal"),
-  }),
-])
-
 const projectSchema = z.object({
   order: z.number().int().positive(),
   name: z.string().min(1),
@@ -120,7 +101,6 @@ const projectSchema = z.object({
     )
     .min(1),
   highlights: z.array(z.string().min(1)).min(1),
-  artifact: projectArtifact,
 })
 
 const projects = defineCollection({

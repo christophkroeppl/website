@@ -17,11 +17,6 @@ highlights:
   - "Sechs Tools: list, resolve, read, write, add, backlinks."
   - Base-Regionen werden über den Pfad gematcht, nicht über die Position.
   - Parity-Tests gegen die Obsidian-CLI.
-artifact:
-  kind: html
-  src: /generated/projects/bases-mcp.html
-  title: "Architektur von bases-mcp"
-  aspect: "1435 / 700"
 ---
 
 Ein Base ist eine Abfrage, kein Dokument. Der Server macht daraus Zeilen, die ein Agent lesen kann, ohne die Obsidian-Oberfläche zu öffnen. Ein Prozess bedient genau einen Vault, weil ein Server, der still auf einen anderen Vault ausweicht, Fragen aus dem falschen Kontext beantwortet.

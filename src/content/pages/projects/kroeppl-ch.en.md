@@ -22,11 +22,6 @@ highlights:
   - Bilingual Zod collections feed routes, JSON-LD graphs, full-text llms.txt, and markdown mirrors scoring 100% on Lighthouse.
   - Integrations bake social cards, reveal outlines, and diagrams from pinned commit SHAs during build.
   - Mailto links stay under noindex, and contact forms verify Turnstile before alerting Telegram.
-artifact:
-  kind: html
-  src: /generated/projects/kroeppl-ch.html
-  title: kroeppl.ch architecture
-  aspect: "1160 / 972"
 ---
 
 The site is prerendered and served by a Cloudflare Worker, built and deployed with cf; formatting, checks and tests run through vite-plus. Content is structured in de/en Zod collections, and images and diagrams come from pinned commits at build time rather than a runtime fetch.

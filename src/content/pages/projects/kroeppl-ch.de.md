@@ -22,11 +22,6 @@ highlights:
   - Zweisprachige Zod-Kollektionen versorgen Routen, JSON-LD-Graphen, llms.txt und Markdown-Spiegel mit makellosem 100%-Lighthouse-Score.
   - Integrations erzeugen Social-Cards, Konturen und Architekturdiagramme aus gepinnten Commit-SHAs direkt beim Build.
   - Mailto-Links bleiben unter noindex, während Kontaktformulare nach Turnstile-Prüfung an Telegram senden.
-artifact:
-  kind: html
-  src: /generated/projects/kroeppl-ch.html
-  title: "Architektur von kroeppl.ch"
-  aspect: "1160 / 972"
 ---
 
 Die Site ist vorgerendert und läuft auf einem Cloudflare Worker, gebaut und deployt mit cf; Formatierung, Checks und Tests laufen über vite-plus. Inhalte sind in de/en-Zod-Collections strukturiert, Bilder und Diagramme entstehen zur Buildzeit aus gepinnten Commits statt zur Laufzeit.
