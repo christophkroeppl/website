@@ -79,6 +79,43 @@ describe("POST /api/contact", () => {
     expect(await response.json()).toEqual({ error: "Email or phone required", field: "email" })
   })
 
+  it.each([
+    [{ phone: "0664 1234567", callingCode: "+43" }, "Email: -\nPhone: +43 / 0664 1234567\n"],
+    [{ phone: "06 6982 1234", callingCode: "+39" }, "Email: -\nPhone: +39 / 06 6982 1234\n"],
+    [{ phone: "+49 30 1234", callingCode: "+43" }, "Email: -\nPhone: +49 30 1234\n"],
+    [{ phone: "0043 664 1234567", callingCode: "+43" }, "Email: -\nPhone: 0043 664 1234567\n"],
+    [{ email: "ada@example.com" }, "Email: ada@example.com\nPhone: -\n"],
+    [{ email: "ada@example.com", phone: "n/a" }, "Email: ada@example.com\nPhone: -\n"],
+  ])("delivers the contact details of %j", async (contact, expected) => {
+    fetchMock
+      .mockResolvedValueOnce(new Response(JSON.stringify({ success: true })))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }))
+    const response = await POST({
+      request: request({ ...valid, email: "", ...contact }),
+    } as never)
+    expect(response.status).toBe(200)
+    const { text } = JSON.parse(fetchMock.mock.calls[1]?.[1].body)
+    expect(text).toContain(expected)
+  })
+
+  it("rejects a digit-free phone as the only contact", async () => {
+    const response = await POST({
+      request: request({ ...valid, email: "", phone: "n/a", callingCode: "+43" }),
+    } as never)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: "Email or phone required", field: "email" })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it("rejects an invalid calling code", async () => {
+    const response = await POST({
+      request: request({ ...valid, phone: "0664 1234567", callingCode: "43" }),
+    } as never)
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ field: "callingCode" })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
   it("fails when the Turnstile secret is missing", async () => {
     delete env.TURNSTILE_SECRET_KEY
     const response = await POST({ request: request(valid) } as never)

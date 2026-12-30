@@ -134,15 +134,25 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
               name="phone"
               class="input join-item w-full focus:border-accent"
               autocomplete="tel"
+              required
+              maxlength="50"
+              pattern=".*[0-9].*"
               aria-label={t("contact.phone")}
             />
-            <input type="hidden" data-contact-calling-code data-default-code="+43" value="+43" />
+            <input
+              type="hidden"
+              name="callingCode"
+              data-contact-calling-code
+              data-default-code="+43"
+              value="+43"
+            />
           </div>
           <input
             type="email"
             name="email"
             class="input w-full focus:border-accent"
             autocomplete="email"
+            required
             aria-label={t("contact.email")}
             data-contact-field="email"
             hidden
@@ -190,8 +200,6 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
 </div>
 
 <script>
-  import { phoneWithCallingCode } from "../lib/phone"
-
   type Turnstile = {
     render: (
       container: HTMLElement,
@@ -263,6 +271,9 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     }
 
     codeSearch?.addEventListener("input", filterCallingCodes)
+    codeSearch?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault()
+    })
 
     for (const option of codeOptions) {
       option.addEventListener("click", () => {
@@ -297,10 +308,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           field instanceof HTMLInputElement || field instanceof HTMLSelectElement
             ? [field]
             : field.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")
-        for (const control of controls) {
-          control.disabled = !active
-          if (control instanceof HTMLInputElement) control.required = active
-        }
+        for (const control of controls) control.disabled = !active
       }
     }
 
@@ -360,17 +368,14 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       event.preventDefault()
       const data = new FormData(form)
       const email = String(data.get("email") ?? "").trim()
-      const phone = phoneWithCallingCode(
-        callingCode?.value ?? "+43",
-        String(data.get("phone") ?? ""),
-      )
       submit.disabled = true
       submit.textContent = messages.sending
 
       const payload = {
         name: data.get("name"),
         email,
-        phone,
+        phone: data.get("phone") ?? undefined,
+        callingCode: data.get("callingCode") ?? undefined,
         message: data.get("message"),
         token: data.get("cf-turnstile-response"),
       }

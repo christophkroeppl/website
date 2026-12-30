@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { APIRoute } from "astro"
 import { env as cfEnv } from "cloudflare:workers"
+import { dialablePhone } from "../../lib/phone"
 
 function json(data: unknown, status: number): Response {
   return new Response(JSON.stringify(data), {
@@ -13,10 +14,18 @@ const schema = z
   .object({
     name: z.string().min(1).max(100),
     email: z.email().optional().or(z.literal("")),
-    phone: z.string().max(50).optional().or(z.literal("")),
+    phone: z.string().max(50).optional(),
+    callingCode: z
+      .string()
+      .regex(/^\+\d{1,3}$/)
+      .optional(),
     message: z.string().min(30).max(1500),
     token: z.string().min(1),
   })
+  .transform(({ callingCode, phone, ...data }) => ({
+    ...data,
+    phone: dialablePhone(phone, callingCode),
+  }))
   .refine((data) => Boolean(data.email || data.phone), {
     message: "Email or phone required",
     path: ["email"],
