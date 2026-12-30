@@ -8,6 +8,8 @@ export const prerender = false
 
 const lang = getLocale(Astro)
 const t = useTranslations(lang)
+
+Astro.response.headers.set("Cache-Control", "no-store")
 ---
 
 <BaseLayout title={t("notFound.title")} description={t("notFound.body")}>

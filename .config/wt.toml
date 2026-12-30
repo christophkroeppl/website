@@ -1,0 +1,1 @@
+pre-merge = "bun run check && bun run test"

@@ -1,14 +1,14 @@
 ---
 description: "Privacy policy for kroeppl.ch: hosting, contact form, Telegram and your rights under the GDPR."
 title: Privacy
-updated: "Last updated: November 2026"
+updated: "Last updated: December 2026"
 ---
 
 This website sets no cookies for analytics, marketing or statistics and uses no tracking tools. Only data that is technically necessary to operate the site and answer enquiries is processed.
 
 ## Controller
 
-Christoph Kröppl. Name, postal address and email address are listed in the [legal notice](/en/contact/).
+Christoph Kröppl. The full details are in the [legal notice](/en/contact/).
 
 ## Hosting
 
@@ -24,7 +24,7 @@ The details entered in the form (name, email address, phone number, message) are
 
 ## Contact details on this website
 
-The postal address, email address and phone number are not shipped with the page source. They are requested from the server only after a click and rendered as graphics. That request is not stored, sets no cookies and involves no third parties.
+The contact details are not shipped with the page source. They are requested from the server only after a click and rendered as a graphic. That request is not stored, sets no cookies and involves no third parties.
 
 ## Your rights
 

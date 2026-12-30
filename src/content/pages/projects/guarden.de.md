@@ -20,11 +20,6 @@ highlights:
   - "btrfs und snapper: Rollback ist ein Kommando, keine Restore-Übung."
   - "ferm-Firewall, rootless Podman/quadlet, kein privilegierter Edge."
   - Module für Edge und Dashboard — lässt man sie weg, funktioniert der Rest.
-artifact:
-  kind: html
-  src: /generated/projects/guarden.html
-  title: "Architektur von guarden"
-  aspect: "1210 / 1004"
 ---
 
 Die Installation ist ein Befehl, der den Host konvergiert und zwei Reboots für die btrfs-Umstellung selbst übersteht. Danach gibt es keine Konfigurationsdatei, die niemand versteht: soil bereitet den Host vor, weedr ist der einzige Mutator, loom übersetzt Manifeste in Units, roots schreibt die Routen, furrow baut und deployt, stakes merkt sich die Snapshots.

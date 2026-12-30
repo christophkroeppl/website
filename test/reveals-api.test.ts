@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest"
-import { MACHINE_CACHE, NO_STORE } from "../src/lib/responses"
 
 vi.mock("../src/generated/reveals", () => ({
   revealOutlines: {
@@ -44,7 +43,7 @@ describe("GET /api/reveals/[id]", () => {
   it("returns a cacheable outline", async () => {
     const response = await call("contact", "de")
     expect(response.status).toBe(200)
-    expect(response.headers.get("cache-control")).toBe(MACHINE_CACHE)
+    expect(response.headers.get("cache-control")).toContain("public")
     expect(await response.json()).toEqual({
       viewBox: { top: 0, height: 100, units: 100 },
       lines: ["M0 0L10 10"],
@@ -61,7 +60,7 @@ describe("GET /api/reveals/[id]", () => {
   it("returns a cacheable label", async () => {
     const response = await call("contact", "de", "label")
     expect(response.status).toBe(200)
-    expect(response.headers.get("cache-control")).toBe(MACHINE_CACHE)
+    expect(response.headers.get("cache-control")).toContain("public")
     expect(await response.json()).toEqual({
       viewBox: { top: 0, height: 100, units: 100 },
       label: { d: "M0 0", width: 10 },
@@ -71,34 +70,34 @@ describe("GET /api/reveals/[id]", () => {
   it("returns 400 for an unknown part", async () => {
     const response = await call("contact", "de", "nope")
     expect(response.status).toBe(400)
-    expect(response.headers.get("cache-control")).toBe(NO_STORE)
+    expect(response.headers.get("cache-control")).toContain("no-store")
   })
 
   it("returns 404 for an unknown id", async () => {
     const response = await call("missing", "de")
     expect(response.status).toBe(404)
-    expect(response.headers.get("cache-control")).toBe(NO_STORE)
+    expect(response.headers.get("cache-control")).toContain("no-store")
   })
 
   it("returns 400 for a missing or invalid locale", async () => {
     const missing = await call("contact")
     expect(missing.status).toBe(400)
-    expect(missing.headers.get("cache-control")).toBe(NO_STORE)
+    expect(missing.headers.get("cache-control")).toContain("no-store")
 
     const invalid = await call("contact", "fr")
     expect(invalid.status).toBe(400)
-    expect(invalid.headers.get("cache-control")).toBe(NO_STORE)
+    expect(invalid.headers.get("cache-control")).toContain("no-store")
   })
 
   it("returns 404 for an empty outline", async () => {
     const response = await call("empty", "de")
     expect(response.status).toBe(404)
-    expect(response.headers.get("cache-control")).toBe(NO_STORE)
+    expect(response.headers.get("cache-control")).toContain("no-store")
   })
 
   it("returns 404 for an outline without lines in the requested locale", async () => {
     const response = await call("partial", "en")
     expect(response.status).toBe(404)
-    expect(response.headers.get("cache-control")).toBe(NO_STORE)
+    expect(response.headers.get("cache-control")).toContain("no-store")
   })
 })

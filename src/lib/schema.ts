@@ -1,4 +1,4 @@
-import { links } from "../generated/links"
+import { links } from "../content/links"
 import { pathFor, type PageId } from "../i18n/routes"
 import { defaultLocale, type Locale } from "../i18n/locales"
 import { programmingLanguages } from "../content/programming-languages"

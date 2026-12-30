@@ -2,94 +2,36 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
 import type { AstroIntegration } from "astro"
-import { parseFrontmatter } from "../src/lib/frontmatter"
+import { mediaFor, type Upstream } from "../src/content/project-media"
 import { buildContext, emitGenerated } from "./build"
 import { resolveTheme, type ResolvedTheme } from "./theme"
 
-type ProjectMedia = {
-  repo: string
-  rev: string
-  path: string
-  slug: string
-  kind: "src" | "before" | "after"
-}
-
-const assets: ProjectMedia[] = [
-  {
-    repo: "christophkroeppl/bases-mcp",
-    rev: "3442b72bcc5c5512de6e558b3622a9e0fa31f4d5",
-    path: "docs/architecture.html",
-    slug: "bases-mcp",
-    kind: "src",
-  },
-  {
-    repo: "christophkroeppl/guarden",
-    rev: "ff49d0c3d89fa5b0437c2803dec3ee7e66b5a82a",
-    path: "docs/architecture.html",
-    slug: "guarden",
-    kind: "src",
-  },
-  {
-    repo: "christophkroeppl/oc-go-usage-display",
-    rev: "8bab88e3183c9941f3f9b34e9ce07ed78d21c046",
-    path: "docs/compare/opencode.webp",
-    slug: "oc-go-usage-display",
-    kind: "before",
-  },
-  {
-    repo: "christophkroeppl/oc-go-usage-display",
-    rev: "8bab88e3183c9941f3f9b34e9ce07ed78d21c046",
-    path: "docs/compare/kilo.webp",
-    slug: "oc-go-usage-display",
-    kind: "after",
-  },
-  {
-    repo: "christophkroeppl/website",
-    rev: "4e3c2a1848f7776ebe4cbe853e5f8dc68fa59135",
-    path: "docs/architecture.html",
-    slug: "kroeppl-ch",
-    kind: "src",
-  },
-]
-
 const CACHE_DIR = ".cache/project-media"
-const LOCAL_REPO = "christophkroeppl/website"
+const PROJECTS_DIR = "src/content/pages/projects"
 
-export function mediaKey(media: ProjectMedia): string {
-  return crypto
-    .createHash("sha256")
-    .update(`${media.repo}:${media.rev}:${media.path}`)
-    .digest("hex")
-}
+export async function readMedia(root: string, file: string, upstream: Upstream): Promise<Buffer> {
+  if (upstream === "working tree") return fs.promises.readFile(path.join(root, file))
 
-export type ArtifactRef = { slug: string; kind: "src" | "before" | "after"; url: string }
+  const { repo, rev } = upstream
+  const key = crypto.createHash("sha256").update(`${repo}:${rev}:${file}`).digest("hex")
+  const cached = path.join(CACHE_DIR, `${key}${path.extname(file)}`)
+  if (fs.existsSync(path.join(root, cached))) return fs.promises.readFile(path.join(root, cached))
 
-export function collectArtifactRefs(root: string): ArtifactRef[] {
-  const dir = path.join(root, "src/content/pages/projects")
-  const refs: ArtifactRef[] = []
+  try {
+    const response = await fetch(`https://raw.githubusercontent.com/${repo}/${rev}/${file}`, {
+      signal: AbortSignal.timeout(15000),
+      headers: { "user-agent": "website-build" },
+    })
+    if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
-  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith(".md"))) {
-    const slug = file.replace(/\.(de|en)\.md$/, "")
-    const data = parseFrontmatter(fs.readFileSync(path.join(dir, file), "utf8"))
-    const artifact = data.artifact as { src?: string; before?: string; after?: string } | undefined
-    if (!artifact) continue
+    const buffer = Buffer.from(await response.arrayBuffer())
+    if (buffer.length === 0) throw new Error("empty response")
 
-    for (const kind of ["src", "before", "after"] as const) {
-      const url = artifact[kind]
-      if (typeof url === "string" && url.startsWith("/generated/")) {
-        refs.push({ slug, kind, url })
-      }
-    }
+    emitGenerated(root, cached, buffer)
+    return buffer
+  } catch (error) {
+    throw new Error(`Failed project media ${repo}/${file}@${rev}`, { cause: error })
   }
-
-  return refs.filter(
-    (ref, index, all) =>
-      all.findIndex((other) => other.slug === ref.slug && other.kind === ref.kind) === index,
-  )
-}
-
-export function publicToDest(url: string): string {
-  return url.replace(/^\//, "public/")
 }
 
 const STYLE_ID = "project-media-embed"
@@ -259,72 +201,23 @@ export function projectMedia(): AstroIntegration {
 
         const { root } = buildContext(config.root, command)
         const theme = resolveTheme(root)
-        const refs = collectArtifactRefs(root)
-        const produced = new Set<string>()
-        const cacheRoot = path.join(root, CACHE_DIR)
+        const pages = fs.readdirSync(path.join(root, PROJECTS_DIR))
+        const projectIds = new Set(pages.map((page) => page.replace(/\..*$/, "")))
 
-        const results = await Promise.all(
-          assets.map(async (media) => {
-            const ref = refs.find((ref) => ref.slug === media.slug && ref.kind === media.kind)
-            if (!ref) {
-              throw new Error(`No content reference for project media ${media.slug}/${media.kind}`)
-            }
-
-            let buffer: Buffer
-            let source: "local" | "cache" | "network"
-
-            if (media.repo === LOCAL_REPO) {
-              buffer = await fs.promises.readFile(path.join(root, media.path))
-              source = "local"
-            } else {
-              const key = mediaKey(media)
-              const cacheFile = path.join(cacheRoot, `${key}${path.extname(media.path)}`)
-
-              if (fs.existsSync(cacheFile)) {
-                buffer = await fs.promises.readFile(cacheFile)
-                source = "cache"
-              } else {
-                const url = `https://raw.githubusercontent.com/${media.repo}/${media.rev}/${media.path}`
-                try {
-                  const response = await fetch(url, {
-                    signal: AbortSignal.timeout(15000),
-                    headers: { "user-agent": "website-build" },
-                  })
-
-                  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-
-                  buffer = Buffer.from(await response.arrayBuffer())
-                  if (buffer.length === 0) throw new Error("empty response")
-                } catch (error) {
-                  throw new Error(
-                    `Failed project media ${media.repo}/${media.path}@${media.rev}: ${error instanceof Error ? error.message : String(error)}`,
-                  )
-                }
-
-                await fs.promises.mkdir(cacheRoot, { recursive: true })
-                await fs.promises.writeFile(cacheFile, buffer)
-                source = "network"
-              }
-            }
-
-            return { media, ref, source, buffer }
+        await Promise.all(
+          [...projectIds].flatMap((id) => {
+            const media = mediaFor(id)
+            const files = media.kind === "html" ? [media.src] : [media.before, media.after]
+            return files.map(async (file) => {
+              const source = await readMedia(root, file.path, media.upstream)
+              const body = file.url.endsWith(".html")
+                ? embedDiagram(source.toString("utf8"), theme)
+                : source
+              emitGenerated(root, path.join("public", file.url), body)
+              logger.info(`${file.path} -> ${file.url}`)
+            })
           }),
         )
-
-        for (const { media, ref, buffer } of results) {
-          const body = ref.url.endsWith(".html")
-            ? Buffer.from(embedDiagram(buffer.toString("utf8"), theme))
-            : buffer
-          emitGenerated(root, publicToDest(ref.url), body)
-          produced.add(ref.url)
-          logger.info(`Fetched ${media.repo}/${media.path} (${media.rev})`)
-        }
-
-        for (const ref of refs) {
-          if (!produced.has(ref.url)) {
-            throw new Error(`No producer for generated asset ${ref.url}`)
-          }
-        }
       },
     },
   }

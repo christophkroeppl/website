@@ -1,4 +1,4 @@
-import { links } from "../generated/links"
+import { links } from "../content/links"
 
 export function firstLinkHref(slug: string): string | undefined {
   return links.find((link) => link.slug === slug)?.href

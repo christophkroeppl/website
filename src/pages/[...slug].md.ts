@@ -1,27 +1,18 @@
-import type { APIRoute } from "astro"
+import type { APIRoute, GetStaticPaths, InferGetStaticPropsType } from "astro"
 import { locales } from "../i18n/locales"
 import { pageIds } from "../i18n/routes"
 import { pageMarkdown } from "../lib/markdown"
-import { machineResponse, notFound } from "../lib/responses"
-import { tokenCount } from "../lib/text"
-import { canonicalFor, markdownPath } from "../lib/urls"
+import { markdownPath } from "../lib/urls"
 
-export const prerender = false
-
-const byPath = new Map(
+export const getStaticPaths = (() =>
   locales.flatMap((lang) =>
-    pageIds.map((page) => [markdownPath(lang, page), { lang, page }] as const),
-  ),
-)
+    pageIds.map((page) => ({
+      params: { slug: markdownPath(lang, page).replace(/^\/|\.md$/g, "") },
+      props: { lang, page },
+    })),
+  )) satisfies GetStaticPaths
 
-export const GET: APIRoute = async ({ params }) => {
-  const entry = byPath.get(`/${params.slug}.md`)
-  if (!entry) return notFound()
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
 
-  const markdown = await pageMarkdown(entry.lang, entry.page)
-  return machineResponse(markdown, "text/markdown", {
-    "x-robots-tag": "noindex, follow",
-    link: `<${canonicalFor(entry.page, entry.lang)}>; rel="canonical"`,
-    "x-markdown-tokens": String(tokenCount(markdown)),
-  })
-}
+export const GET: APIRoute<Props> = async ({ props }) =>
+  new Response(await pageMarkdown(props.lang, props.page))

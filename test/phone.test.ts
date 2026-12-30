@@ -1,18 +1,22 @@
 import { describe, expect, it } from "vitest"
 import { callingCodes } from "../src/generated/calling-codes"
-import { flagEmoji, phoneWithCallingCode } from "../src/lib/phone"
+import { dialablePhone, flagEmoji } from "../src/lib/phone"
 
-describe("phoneWithCallingCode", () => {
-  it("prepends the selected calling code to the entered number", () => {
-    expect(phoneWithCallingCode("+43", " 664 123 456 ")).toBe("+43664123456")
+describe("dialablePhone", () => {
+  it.each([
+    ["0664 1234567", "+43", "+43 / 0664 1234567"],
+    [" 664 123 456 ", "+43", "+43 / 664 123 456"],
+    ["06 6982 1234", "+39", "+39 / 06 6982 1234"],
+    ["+1 213 373 4253", "+43", "+1 213 373 4253"],
+    ["0043 664 1234567", "+43", "0043 664 1234567"],
+    ["(+49) 30 1234", "+43", "(+49) 30 1234"],
+    ["0664 1234567", undefined, "0664 1234567"],
+  ])("turns %j with %s into %j", (typed, callingCode, expected) => {
+    expect(dialablePhone(typed, callingCode)).toBe(expected)
   })
 
-  it("normalizes punctuation and a code without a plus", () => {
-    expect(phoneWithCallingCode("49", "(30) 1234-5678")).toBe("+493012345678")
-  })
-
-  it("keeps an explicitly international number as entered", () => {
-    expect(phoneWithCallingCode("+43", "+1 213 373 4253")).toBe("+12133734253")
+  it.each([undefined, "", "  ", "+", "n/a"])("ignores digit-free input %j", (typed) => {
+    expect(dialablePhone(typed, "+43")).toBe("")
   })
 })
 

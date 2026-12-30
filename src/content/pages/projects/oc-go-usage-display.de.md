@@ -20,15 +20,6 @@ highlights:
   - "Ein npm-Paket; der Build scheitert, wenn ein Bundle fehlt."
   - Das Installationsskript registriert beide Hosts.
   - Liest den Auth-Store des jeweiligen Hosts.
-artifact:
-  kind: compare
-  before: /generated/projects/oc-go/opencode.webp
-  after: /generated/projects/oc-go/kilo.webp
-  beforeLabel: OpenCode
-  afterLabel: Kilo
-  caption: "OpenCode und Kilo im Vergleich: dasselbe Plugin, zwei Hosts."
-  aspect: "16/10"
-  orientation: vertical
 ---
 
 Das Plugin liest den Auth-Store des jeweiligen Hosts und liefert dieselbe Zahl an drei Stellen: als Werkzeug für den Agenten, als Sidebar für den Menschen und als Statusline, die beim Tippen sichtbar bleibt. Es gibt keine zweite Quelle der Wahrheit und keine Konfiguration, die auseinanderlaufen kann.

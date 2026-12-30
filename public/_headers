@@ -1,0 +1,23 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: frame-ancestors 'self'
+
+https://links.kroeppl.ch/*
+  X-Robots-Tag: noindex
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  X-Robots-Tag: noindex, follow
+
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms-full.txt
+  X-Robots-Tag: noindex, follow
+
+/en/llms-full.txt
+  X-Robots-Tag: noindex, follow
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8

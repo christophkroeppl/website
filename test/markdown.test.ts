@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { siteUrl } from "../src/content/site"
 import { parseFrontmatter } from "../src/lib/frontmatter"
-import { inline, renderFrontmatter, stripFrontmatter, tokenCount } from "../src/lib/text"
+import { inline, renderFrontmatter, stripFrontmatter } from "../src/lib/text"
 
 describe("inline", () => {
   it("turns anchors into markdown links", () => {
@@ -82,13 +82,5 @@ describe("stripFrontmatter", () => {
 
   it("keeps horizontal rules in the body", () => {
     expect(stripFrontmatter('---\ntitle: "X"\n---\n\nA\n\n---\n\nB\n')).toBe("A\n\n---\n\nB")
-  })
-})
-
-describe("tokenCount", () => {
-  it("estimates one token per four characters", () => {
-    expect(tokenCount("")).toBe(0)
-    expect(tokenCount("abcd")).toBe(1)
-    expect(tokenCount("abcde")).toBe(2)
   })
 })

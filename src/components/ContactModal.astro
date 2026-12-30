@@ -4,6 +4,8 @@ import { useTranslations } from "../i18n/ui"
 import { pathFor, type Locale } from "../i18n/routes"
 import { callingCodes } from "../generated/calling-codes"
 import { flagEmoji } from "../lib/phone"
+import { primaryLinks } from "../content/links"
+import { externalAttrs } from "../links/external"
 
 interface Props {
   lang: Locale
@@ -15,6 +17,7 @@ const { lang, trigger = true, privacyHref } = Astro.props
 const t = useTranslations(lang)
 const privacyPath = privacyHref ?? pathFor("privacy", lang)
 const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+const fallbackLink = primaryLinks.find((link) => link.slug === "linkedin")
 const titleId = `contact-modal-title-${crypto.randomUUID()}`
 ---
 
@@ -134,15 +137,25 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
               name="phone"
               class="input join-item w-full focus:border-accent"
               autocomplete="tel"
+              required
+              maxlength="50"
+              pattern=".*[0-9].*"
               aria-label={t("contact.phone")}
             />
-            <input type="hidden" data-contact-calling-code data-default-code="+43" value="+43" />
+            <input
+              type="hidden"
+              name="callingCode"
+              data-contact-calling-code
+              data-default-code="+43"
+              value="+43"
+            />
           </div>
           <input
             type="email"
             name="email"
             class="input w-full focus:border-accent"
             autocomplete="email"
+            required
             aria-label={t("contact.email")}
             data-contact-field="email"
             hidden
@@ -163,9 +176,24 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           ></textarea>
           <p class="label">{t("contact.messageHint")}</p>
         </fieldset>
-        {siteKey && <div class="min-h-18 w-full" data-turnstile data-sitekey={siteKey}></div>}
+        <div class="min-h-18 w-full" data-turnstile data-sitekey={siteKey}></div>
         <p class="text-xs text-base-content/70">{t("contact.turnstile")}</p>
-        <div data-contact-status role="status" class="alert" hidden></div>
+        <div role="status">
+          <div data-contact-status class="alert" hidden>
+            <p>
+              <span data-contact-status-text></span>{" "}
+              {fallbackLink && (
+                <span data-contact-fallback hidden>
+                  {t("contact.fallback")}{" "}
+                  <a class="link" href={fallbackLink.href} {...externalAttrs(fallbackLink.href)}>
+                    {fallbackLink.label}
+                  </a>
+                  .
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
         <div class="modal-action">
           <button type="submit" data-contact-submit class="btn btn-primary" disabled>
             {t("contact.send")}
@@ -190,8 +218,6 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
 </div>
 
 <script>
-  import { phoneWithCallingCode } from "../lib/phone"
-
   type Turnstile = {
     render: (
       container: HTMLElement,
@@ -212,6 +238,8 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     const dialog = root.querySelector<HTMLDialogElement>("[data-contact-dialog]")
     const form = root.querySelector<HTMLFormElement>("[data-contact-form]")
     const status = root.querySelector<HTMLElement>("[data-contact-status]")
+    const statusText = root.querySelector<HTMLElement>("[data-contact-status-text]")
+    const fallback = root.querySelector<HTMLElement>("[data-contact-fallback]")
     const submit = root.querySelector<HTMLButtonElement>("[data-contact-submit]")
     const container = root.querySelector<HTMLElement>("[data-turnstile]")
     const channels = root.querySelectorAll<HTMLInputElement>("[data-contact-channel]")
@@ -223,7 +251,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     const codeSearch = root.querySelector<HTMLInputElement>("[data-contact-code-search]")
     const codeEmpty = root.querySelector<HTMLElement>("[data-contact-code-empty]")
 
-    if (!dialog || !form || !status || !submit || !container) continue
+    if (!dialog || !form || !status || !statusText || !submit || !container) continue
 
     const messages = form.dataset as {
       send: string
@@ -263,6 +291,9 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     }
 
     codeSearch?.addEventListener("input", filterCallingCodes)
+    codeSearch?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault()
+    })
 
     for (const option of codeOptions) {
       option.addEventListener("click", () => {
@@ -294,13 +325,10 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
         const active = field.dataset.contactField === channel
         field.hidden = !active
         const controls =
-          field instanceof HTMLInputElement || field instanceof HTMLSelectElement
+          field instanceof HTMLInputElement
             ? [field]
-            : field.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")
-        for (const control of controls) {
-          control.disabled = !active
-          if (control instanceof HTMLInputElement) control.required = active
-        }
+            : field.querySelectorAll<HTMLInputElement>("input")
+        for (const control of controls) control.disabled = !active
       }
     }
 
@@ -309,15 +337,16 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
     }
     syncChannel()
 
-    const setStatus = (kind: StatusKind, message: string) => {
+    const setStatus = (kind: StatusKind, message: string, offerFallback = false) => {
       status.className = statusClass[kind]
-      status.textContent = message
+      statusText.textContent = message
+      if (fallback) fallback.hidden = !offerFallback
       status.hidden = false
     }
 
     const clearStatus = () => {
       status.hidden = true
-      status.textContent = ""
+      statusText.textContent = ""
     }
 
     let widgetId: string | undefined
@@ -338,7 +367,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
         })
       }
       script.onerror = () => {
-        setStatus("error", messages.error)
+        setStatus("error", messages.error, true)
         turnstileLoaded = false
       }
       document.head.appendChild(script)
@@ -348,7 +377,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       button.addEventListener("click", () => {
         clearStatus()
         dialog.showModal()
-        if (container.dataset.sitekey) loadTurnstile()
+        loadTurnstile()
       })
     }
 
@@ -360,17 +389,14 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       event.preventDefault()
       const data = new FormData(form)
       const email = String(data.get("email") ?? "").trim()
-      const phone = phoneWithCallingCode(
-        callingCode?.value ?? "+43",
-        String(data.get("phone") ?? ""),
-      )
       submit.disabled = true
       submit.textContent = messages.sending
 
       const payload = {
         name: data.get("name"),
         email,
-        phone,
+        phone: data.get("phone") ?? undefined,
+        callingCode: data.get("callingCode") ?? undefined,
         message: data.get("message"),
         token: data.get("cf-turnstile-response"),
       }
@@ -381,7 +407,10 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         })
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        if (!response.ok) {
+          setStatus("error", messages.error, response.status >= 500)
+          return
+        }
         setStatus("success", messages.success)
         form.reset()
         if (callingCode) callingCode.value = callingCode.dataset.defaultCode ?? "+43"

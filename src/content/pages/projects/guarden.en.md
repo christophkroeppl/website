@@ -20,11 +20,6 @@ highlights:
   - "btrfs and snapper: rollback is a command, not a restore drill."
   - "ferm firewall, rootless Podman/quadlet, no privileged edge."
   - Modules for edge and dashboard — leave them off and the rest still works.
-artifact:
-  kind: html
-  src: /generated/projects/guarden.html
-  title: guarden architecture
-  aspect: "1210 / 1004"
 ---
 
 Installation is one command that converges the host and survives two reboots for the btrfs conversion. After that there is no config file nobody understands: soil prepares the host, weedr is the only mutator, loom turns manifests into units, roots writes the routes, furrow builds and deploys, stakes remembers the snapshots.

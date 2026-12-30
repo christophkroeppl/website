@@ -1,26 +1,8 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { describe, expect, it } from "vitest"
-import {
-  collectArtifactRefs,
-  embedDiagram,
-  mediaKey,
-  publicToDest,
-} from "../integrations/project-media"
-
-function artifactRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), "project-media-"))
-  const dir = join(root, "src/content/pages/projects")
-  mkdirSync(dir, { recursive: true })
-  for (const lang of ["de", "en"]) {
-    writeFileSync(
-      join(dir, `bases-mcp.${lang}.md`),
-      `---\nartifact:\n  src: /generated/projects/bases-mcp.html\n---\n`,
-    )
-  }
-  return root
-}
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { embedDiagram, readMedia } from "../integrations/project-media"
 
 const source = `<!DOCTYPE html>
 <html data-embed="true">
@@ -71,42 +53,50 @@ describe("embedDiagram", () => {
   })
 })
 
-describe("collectArtifactRefs", () => {
-  it("returns content references deduplicated across locales", () => {
-    const root = artifactRoot()
-    try {
-      expect(collectArtifactRefs(root)).toEqual([
-        {
-          slug: "bases-mcp",
-          kind: "src",
-          url: "/generated/projects/bases-mcp.html",
-        },
-      ])
-    } finally {
-      rmSync(root, { recursive: true, force: true })
-    }
-  })
-})
+describe("readMedia", () => {
+  const upstream = { repo: "owner/project", rev: "0123abc" }
+  let root: string
 
-describe("publicToDest", () => {
-  it("maps a public URL to its build destination", () => {
-    expect(publicToDest("/generated/projects/bases-mcp.html")).toBe(
-      "public/generated/projects/bases-mcp.html",
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), "project-media-"))
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    rmSync(root, { recursive: true, force: true })
+  })
+
+  it("fetches the pinned revision once and then reads the cache", async () => {
+    const fetchMock = vi.fn(async () => new Response("upstream"))
+    vi.stubGlobal("fetch", fetchMock)
+
+    expect((await readMedia(root, "docs/a.html", upstream)).toString()).toBe("upstream")
+    expect((await readMedia(root, "docs/a.html", upstream)).toString()).toBe("upstream")
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://raw.githubusercontent.com/owner/project/0123abc/docs/a.html",
+      expect.anything(),
     )
+
+    await readMedia(root, "docs/a.html", { ...upstream, rev: "4567def" })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
-})
 
-describe("mediaKey", () => {
-  it("keys remote media by repo, rev and path", () => {
-    const media = {
-      repo: "christophkroeppl/oc-go-usage-display",
-      rev: "8bab88e3183c9941f3f9b34e9ce07ed78d21c046",
-      path: "docs/compare/opencode.webp",
-      slug: "oc-go-usage-display",
-      kind: "before" as const,
-    }
+  it.each([
+    ["an HTTP error", () => new Response("missing", { status: 404 })],
+    ["an empty file", () => new Response("")],
+  ])("rejects %s without caching it", async (_name, respond) => {
+    vi.stubGlobal("fetch", async () => respond())
+    await expect(readMedia(root, "docs/a.html", upstream)).rejects.toThrow(
+      "Failed project media owner/project/docs/a.html@0123abc",
+    )
 
-    expect(mediaKey(media)).toBe(mediaKey(media))
-    expect(mediaKey({ ...media, rev: "other" })).not.toBe(mediaKey(media))
+    vi.stubGlobal("fetch", async () => new Response("recovered"))
+    expect((await readMedia(root, "docs/a.html", upstream)).toString()).toBe("recovered")
+  })
+
+  it("reads this repository's own file from the working tree", async () => {
+    writeFileSync(join(root, "local.html"), "local")
+    expect((await readMedia(root, "local.html", "working tree")).toString()).toBe("local")
   })
 })

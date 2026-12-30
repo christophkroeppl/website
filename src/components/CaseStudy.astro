@@ -3,6 +3,7 @@ import ImageCompare from "./ImageCompare.astro"
 import LazyIframe from "./LazyIframe.astro"
 import { getLocale } from "virtual:astro-localized-routes"
 import type { ProjectData } from "../content.config"
+import { mediaFor } from "../content/project-media"
 import { useTranslations } from "../i18n/ui"
 
 interface Props {
@@ -11,7 +12,9 @@ interface Props {
 }
 
 const { project, index } = Astro.props
-const t = useTranslations(getLocale(Astro))
+const locale = getLocale(Astro)
+const t = useTranslations(locale)
+const media = mediaFor(project.id)
 ---
 
 <article id={project.id} class="scroll-mt-24 section-rule py-14 first:border-t-0 first:pt-0">
@@ -78,22 +81,22 @@ const t = useTranslations(getLocale(Astro))
   </div>
 
   <div class="mt-10">
-    {project.artifact.kind === "html" ? (
+    {media.kind === "html" ? (
       <LazyIframe
-        src={project.artifact.src}
-        title={project.artifact.title}
-        aspect={project.artifact.aspect}
+        src={media.src.url}
+        title={media.caption[locale]}
+        aspect={media.aspect}
         class="max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0"
       />
     ) : (
       <ImageCompare
-        before={project.artifact.before}
-        after={project.artifact.after}
-        beforeLabel={project.artifact.beforeLabel}
-        afterLabel={project.artifact.afterLabel}
-        caption={project.artifact.caption}
-        aspect={project.artifact.aspect}
-        orientation={project.artifact.orientation}
+        before={media.before.url}
+        after={media.after.url}
+        beforeLabel={media.before.label}
+        afterLabel={media.after.label}
+        caption={media.caption[locale]}
+        aspect={media.aspect}
+        orientation={media.orientation}
       />
     )}
   </div>

@@ -1,6 +1,5 @@
 ---
-import { links } from "../generated/links"
-import { drawerLinks } from "../links/drawer"
+import { moreLinks, primaryLinks } from "../content/links"
 import { externalAttrs } from "../links/external"
 import LinkIcon from "./LinkIcon.astro"
 
@@ -10,7 +9,7 @@ interface Props {
 }
 
 const { label, moreLabel } = Astro.props
-const { visible, more } = drawerLinks(links.filter((link) => link.slug !== "website"))
+const visible = primaryLinks.filter((link) => link.slug !== "website")
 
 const linkGlyph = [
   "M4.715 6.542 3.343 7.914a3 3 0 1 0 4.243 4.243l1.828-1.829A3 3 0 0 0 8.586 5.5L8 6.086a1 1 0 0 0-.154.199 2 2 0 0 1 .861 3.337L6.88 11.45a2 2 0 1 1-2.83-2.83l.793-.792a4 4 0 0 1-.128-1.287z",
@@ -31,7 +30,7 @@ const moreDots = [5, 12, 19]
       <LinkIcon link={link} size={17} />
     </a>
   ))}
-  {more.length > 0 && (
+  {moreLinks.length > 0 && (
     <details class="relative">
       <summary
         aria-label={moreLabel}
@@ -52,7 +51,7 @@ const moreDots = [5, 12, 19]
         </svg>
       </summary>
       <nav class="absolute right-0 bottom-full z-10 mb-2 flex flex-col gap-1 rounded-box border border-base-300 bg-base-100 p-1 shadow-lg">
-        {more.map((link) => (
+        {moreLinks.map((link) => (
           <a
             href={link.href}
             aria-label={link.label}
@@ -100,7 +99,7 @@ const moreDots = [5, 12, 19]
       <LinkIcon link={link} size={20} />
     </a>
   ))}
-  {more.length > 0 && (
+  {moreLinks.length > 0 && (
     <div class="relative">
       <div class="fab static!">
         <div
@@ -123,7 +122,7 @@ const moreDots = [5, 12, 19]
             ))}
           </svg>
         </div>
-        {more.map((link, index) => (
+        {moreLinks.map((link, index) => (
           <a
             href={link.href}
             aria-label={link.label}

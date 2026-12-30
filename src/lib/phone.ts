@@ -13,9 +13,9 @@ export function flagEmoji(country: string): string {
   )
 }
 
-export function phoneWithCallingCode(code: string, nationalNumber: string): string {
-  const input = nationalNumber.trim()
-  const digits = input.replace(/\D/g, "")
-  if (input.startsWith("+")) return digits ? `+${digits}` : ""
-  return `+${code.replace(/\D/g, "")}${digits}`
+export function dialablePhone(typed = "", callingCode = ""): string {
+  const number = typed.trim()
+  if (!/\d/.test(number)) return ""
+  const isInternational = /^[^\d+]*(\+|00)/.test(number)
+  return isInternational || !callingCode ? number : `${callingCode} / ${number}`
 }

@@ -23,6 +23,6 @@ export default defineConfig({
     },
   },
   staged: {
-    "*": "astro sync && vp check --fix",
+    "*": [() => "bun run typecheck", "vp check --fix"],
   },
 })
