@@ -39,8 +39,13 @@ zone (static path rewrites that keep the address bar):
 | `(http.host eq "links.kroeppl.ch" and http.request.uri.path eq "/")`            | `/links/`       |
 | `(http.host eq "links.kroeppl.ch" and http.request.uri.path in {"/en" "/en/"})` | `/en/links/`    |
 
-These rules must exist before a production deploy, otherwise `links.kroeppl.ch/` shows the
-home page. Preview Workers are not on the zone, so check `/links/` there. Give a new
+They live in the zone ruleset "URL rewrites" (phase `http_request_transform`; dashboard:
+Rules → Transform Rules), not in this repo, and no deploy creates or changes them. Without
+them `links.kroeppl.ch/` shows the home page. Read them with
+`bunx cf rulesets entrypoint get http_request_transform -z kroeppl.ch`. `www` works the same
+way: a Redirect Rule in the zone ruleset "Redirect rules" sends it to the apex.
+
+Preview Workers are not on the zone, so check `/links/` there. Give a new
 subdomain its own rules instead of routing it in middleware, which runs at build time for
 prerendered pages and never sees the visitor's hostname.
 
