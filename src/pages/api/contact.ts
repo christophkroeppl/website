@@ -3,6 +3,8 @@ import type { APIRoute } from "astro"
 import { env as cfEnv } from "cloudflare:workers"
 import { dialablePhone } from "../../lib/phone"
 
+export const prerender = false
+
 function json(data: unknown, status: number): Response {
   return new Response(JSON.stringify(data), {
     status,

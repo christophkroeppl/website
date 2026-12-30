@@ -18,10 +18,24 @@ Drop the separate config and pass once vite-plus ships
 
 ## Prerendering and hostnames
 
-The site runs `output: "server"` and routes the links subdomain in `src/middleware.ts`.
-Astro forbids rewriting an on-demand route to a prerendered one (`ForbiddenRewrite`),
-so a page the middleware rewrites to must stay on-demand; bake its data at build time
-instead of setting `prerender = true`.
+The site is `output: "static"`. Of our routes, only `/api/*` and the 404 page set
+`prerender = false` and run in the Worker (the 404 page also loads its images from the
+adapter's `/_image/` endpoint). Everything else is a static asset, so its headers belong
+in `public/_headers`, which does not apply to Worker responses.
+
+One Worker serves every hostname from the same files, and no code looks at the hostname.
+`links.kroeppl.ch` shows the links page through two URL Rewrite Rules on the Cloudflare
+zone (static path rewrites that keep the address bar):
+
+| When incoming requests match                                                    | Rewrite path to |
+| ------------------------------------------------------------------------------- | --------------- |
+| `(http.host eq "links.kroeppl.ch" and http.request.uri.path eq "/")`            | `/links/`       |
+| `(http.host eq "links.kroeppl.ch" and http.request.uri.path in {"/en" "/en/"})` | `/en/links/`    |
+
+These rules must exist before a production deploy, otherwise `links.kroeppl.ch/` shows the
+home page. Preview Workers are not on the zone, so check `/links/` there. Give a new
+subdomain its own rules instead of routing it in middleware, which runs at build time for
+prerendered pages and never sees the visitor's hostname.
 
 ## Links and icons
 

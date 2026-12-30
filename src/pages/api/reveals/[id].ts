@@ -1,7 +1,11 @@
 import type { APIRoute } from "astro"
 import { revealOutlines, type GeneratedReveal } from "../../../generated/reveals"
 import { isLocale } from "../../../i18n/locales"
-import { MACHINE_CACHE, NO_STORE } from "../../../lib/responses"
+
+export const prerender = false
+
+const CACHE = "public, max-age=3600"
+const NO_STORE = "no-store"
 
 function respond(status: number, body?: unknown, cache = NO_STORE) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -34,8 +38,8 @@ export const GET: APIRoute = ({ url, params }) => {
   }
 
   if (part === "label") {
-    return respond(200, { viewBox: entry.viewBox, label: entry.labels[lang] }, MACHINE_CACHE)
+    return respond(200, { viewBox: entry.viewBox, label: entry.labels[lang] }, CACHE)
   }
 
-  return respond(200, { viewBox: entry.viewBox, lines }, MACHINE_CACHE)
+  return respond(200, { viewBox: entry.viewBox, lines }, CACHE)
 }

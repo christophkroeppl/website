@@ -12,8 +12,7 @@ Sitemap: ${absoluteUrl("/sitemap.xml")}
 `
 }
 
-// Hand-written because @astrojs/sitemap only sees prerendered routes. URLs come from
-// the static route table, so they never contain characters that need XML escaping.
+// Hand-written because @astrojs/sitemap pairs locales by path, and our slugs are translated.
 export function sitemapXml(): string {
   const urls = pageIds.flatMap((page) => {
     const alternates = pageAlternates(page)

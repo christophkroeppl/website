@@ -19,7 +19,3 @@ export function renderFrontmatter(fields: Record<string, string>): string {
 export function stripFrontmatter(markdown: string): string {
   return markdown.replace(/^---\n[\s\S]*?\n---\n+/, "").trim()
 }
-
-export function tokenCount(markdown: string): number {
-  return Math.ceil(markdown.length / 4)
-}

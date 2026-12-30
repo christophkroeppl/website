@@ -27,7 +27,7 @@ function servePublicSiteModule() {
 
 export default defineConfig({
   site: siteUrl,
-  output: "server",
+  output: "static",
   session: false,
   trailingSlash: "always",
   adapter: cloudflare(),
