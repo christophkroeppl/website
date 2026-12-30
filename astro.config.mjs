@@ -5,6 +5,7 @@ import localizedRoutes from "astro-localized-routes"
 import tailwindcss from "@tailwindcss/vite"
 import { defaultLocale, locales } from "./src/i18n/config.ts"
 import { localizedRoutes as routes } from "./src/i18n/routes.ts"
+import { requireBuildEnv } from "./integrations/required-env"
 import { projectMedia } from "./integrations/project-media"
 import { revealOutlines } from "./integrations/reveals"
 import { callingCodes } from "./integrations/calling-codes"
@@ -48,6 +49,7 @@ export default defineConfig({
     },
   ],
   integrations: [
+    requireBuildEnv(),
     localizedRoutes({
       locales,
       defaultLocale,

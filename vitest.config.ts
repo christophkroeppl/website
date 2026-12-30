@@ -8,6 +8,7 @@ const nodeTests = [
   "test/og-images.test.ts",
   "test/build-emission.test.ts",
   "test/outline.test.ts",
+  "test/required-env.test.ts",
 ]
 
 export default defineConfig({

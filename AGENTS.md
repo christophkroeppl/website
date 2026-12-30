@@ -16,6 +16,13 @@ Drop the separate config and pass once vite-plus ships
 [oxc#31011](https://github.com/oxc-project/oxc/pull/31011)
 (tracked in [vite-plus#3476](https://github.com/voidzero-dev/vite-plus/issues/3476)).
 
+## Build environment
+
+`bun run build` and preview deploys need a `.env` in the worktree (copy it from the main
+checkout). `integrations/required-env.ts` fails the build and names every missing variable;
+`dev` and `check` run without it. Mark build-required variables `@required` in
+`.env.schema` too; a test keeps both lists equal.
+
 ## Prerendering and hostnames
 
 The site is `output: "static"`. Of our routes, only `/api/*` and the 404 page set

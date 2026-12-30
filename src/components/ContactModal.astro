@@ -173,7 +173,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
           ></textarea>
           <p class="label">{t("contact.messageHint")}</p>
         </fieldset>
-        {siteKey && <div class="min-h-18 w-full" data-turnstile data-sitekey={siteKey}></div>}
+        <div class="min-h-18 w-full" data-turnstile data-sitekey={siteKey}></div>
         <p class="text-xs text-base-content/70">{t("contact.turnstile")}</p>
         <div data-contact-status role="status" class="alert" hidden></div>
         <div class="modal-action">
@@ -356,7 +356,7 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
       button.addEventListener("click", () => {
         clearStatus()
         dialog.showModal()
-        if (container.dataset.sitekey) loadTurnstile()
+        loadTurnstile()
       })
     }
 
