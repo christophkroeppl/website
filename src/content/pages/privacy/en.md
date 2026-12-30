@@ -8,7 +8,7 @@ This website sets no cookies for analytics, marketing or statistics and uses no 
 
 ## Controller
 
-Christoph Kröppl. Name and postal address are listed in the [legal notice](/en/contact/).
+Christoph Kröppl. The full details are in the [legal notice](/en/contact/).
 
 ## Hosting
 
@@ -24,7 +24,7 @@ The details entered in the form (name, email address, phone number, message) are
 
 ## Contact details on this website
 
-The postal address is not shipped with the page source. It is requested from the server only after a click and rendered as a graphic. That request is not stored, sets no cookies and involves no third parties.
+The contact details are not shipped with the page source. They are requested from the server only after a click and rendered as a graphic. That request is not stored, sets no cookies and involves no third parties.
 
 ## Your rights
 

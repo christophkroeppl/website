@@ -8,7 +8,7 @@ Diese Website setzt keine Cookies zu Analyse-, Marketing- oder Statistikzwecken 
 
 ## Verantwortlicher
 
-Christoph Kröppl. Name und Anschrift sind im [Impressum](/impressum/) angegeben.
+Christoph Kröppl. Die vollständigen Angaben stehen im [Impressum](/impressum/).
 
 ## Hosting
 
@@ -24,7 +24,7 @@ Die im Formular eingegebenen Angaben (Name, E-Mail-Adresse, Telefonnummer, Nachr
 
 ## Kontaktdaten auf dieser Website
 
-Die Anschrift wird nicht mit dem Seitenquelltext ausgeliefert, sondern erst auf Klick vom Server abgerufen und als Grafik dargestellt. Dieser Abruf wird nicht gespeichert, enthält keine Cookies und bindet keine Dritten ein.
+Die Kontaktdaten werden nicht mit dem Seitenquelltext ausgeliefert, sondern erst auf Klick vom Server abgerufen und als Grafik dargestellt. Dieser Abruf wird nicht gespeichert, enthält keine Cookies und bindet keine Dritten ein.
 
 ## Ihre Rechte
 
