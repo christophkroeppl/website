@@ -23,6 +23,23 @@ checkout). `integrations/required-env.ts` fails the build and names every missin
 `dev` and `check` run without it. Mark build-required variables `@required` in
 `.env.schema` too; a test keeps both lists equal.
 
+`bun run test` needs it too: one test checks the generated contact details and fails
+without them.
+
+## Checks before deploy and merge
+
+There is no CI. `bun run deploy` runs `predeploy` first: a clean-tree check, `check`, then
+`test`. Any change to a tracked file stops it, as does an untracked file in `src/`,
+`public/`, `integrations/` or a root `*.config.*`; other untracked files do not. Add a new
+build input directory to `check:clean`. Calling `cf deploy` directly skips all of this, and
+`--prebuilt` uploads an existing build that the checks never saw.
+
+`wt merge` runs `check` and `test` through the `pre-merge` hook in `.config/wt.toml`.
+The owner has to approve it with `wt config approvals add`, once and again whenever the
+command changes. Until then `wt merge` stops in a non-interactive shell; in a terminal it
+asks, and answering no merges without the checks. Agents never approve it, and never pass
+`--yes` or `--no-hooks` unless the owner allows it.
+
 ## Prerendering and hostnames
 
 The site is `output: "static"`. Of our routes, only `/api/*` and the 404 page set

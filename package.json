@@ -5,8 +5,10 @@
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
+    "predeploy": "bun run check:clean && bun run check && bun run test",
     "deploy": "cf deploy",
     "check": "bun run typecheck && vp check",
+    "check:clean": "git --no-pager diff --name-status --exit-code HEAD && ! git ls-files --others --exclude-standard -- src public integrations ':(glob)*.config.*' | grep . || { echo 'Commit or remove the files listed above before deploying.' >&2; exit 1; }",
     "lighthouse:prod": "unlighthouse-ci --config-file unlighthouse.config.ts",
     "lighthouse:preview": "unlighthouse-ci --config-file unlighthouse.preview.config.ts",
     "format": "vp fmt",

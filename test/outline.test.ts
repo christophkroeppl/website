@@ -38,6 +38,9 @@ describe("opentype reveal outlines", () => {
 
   it("keeps the generated reveal outlines", () => {
     expect(revealOutlines.contact.labels.de.d.startsWith("M")).toBe(true)
-    expect(revealOutlines.contact.lines.en.length).toBeGreaterThan(0)
+    expect(
+      revealOutlines.contact.lines.en.length,
+      "No contact details: copy .env from the main checkout, see AGENTS.md",
+    ).toBeGreaterThan(0)
   })
 })
