@@ -1,14 +1,14 @@
 ---
 description: "Datenschutzerklärung von kroeppl.ch: Hosting, Kontaktformular, Telegram und Ihre Rechte nach DSGVO."
 title: Datenschutz
-updated: "Stand: November 2026"
+updated: "Stand: Dezember 2026"
 ---
 
 Diese Website setzt keine Cookies zu Analyse-, Marketing- oder Statistikzwecken ein und verwendet keine Tracking-Tools. Verarbeitet werden nur Daten, die für den Betrieb der Seite und die Bearbeitung von Anfragen technisch notwendig sind.
 
 ## Verantwortlicher
 
-Christoph Kröppl. Name, Anschrift und E-Mail-Adresse sind im [Impressum](/impressum/) angegeben.
+Christoph Kröppl. Name und Anschrift sind im [Impressum](/impressum/) angegeben.
 
 ## Hosting
 
@@ -24,7 +24,7 @@ Die im Formular eingegebenen Angaben (Name, E-Mail-Adresse, Telefonnummer, Nachr
 
 ## Kontaktdaten auf dieser Website
 
-Anschrift, E-Mail-Adresse und Telefonnummer werden nicht mit dem Seitenquelltext ausgeliefert, sondern erst auf Klick vom Server abgerufen und als Grafik dargestellt. Dieser Abruf wird nicht gespeichert, enthält keine Cookies und bindet keine Dritten ein.
+Die Anschrift wird nicht mit dem Seitenquelltext ausgeliefert, sondern erst auf Klick vom Server abgerufen und als Grafik dargestellt. Dieser Abruf wird nicht gespeichert, enthält keine Cookies und bindet keine Dritten ein.
 
 ## Ihre Rechte
 
