@@ -16,8 +16,8 @@
     "typecheck": "astro sync && cf workers types && vp check --no-fmt --no-lint"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^15.0.0",
-    "astro": "^7.5.3",
+    "@astrojs/cloudflare": "^15.0.1",
+    "astro": "^7.5.5",
     "astro-localized-routes": "^0.4.0",
     "zod": "^4.6.7"
   },
@@ -32,9 +32,9 @@
     "daisyui": "^5.8.3",
     "libphonenumber-js": "^1.13.19",
     "opentype.js": "^2.0.2",
-    "satori": "^0.67.1",
+    "satori": "^0.67.2",
     "sharp": "^0.35.6",
-    "simple-icons": "^16.41.0",
+    "simple-icons": "^16.42.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "unlighthouse": "^1.0.0-beta.8",
