@@ -57,10 +57,8 @@ const featured = projects.slice(0, 3)
     const scope = root.closest("section") ?? document
     const previous = scope.querySelector<HTMLButtonElement>("[data-carousel-prev]")
     const next = scope.querySelector<HTMLButtonElement>("[data-carousel-next]")
-    if (!viewport || !previous || !next) continue
-
-    const slides = [...viewport.querySelectorAll<HTMLElement>('[aria-roledescription="slide"]')]
-    if (!slides.length) continue
+    const slide = viewport?.querySelector<HTMLElement>('[aria-roledescription="slide"]')
+    if (!viewport || !previous || !next || !slide) continue
 
     const syncControls = () => {
       const atStart = viewport.scrollLeft <= 2
@@ -72,7 +70,7 @@ const featured = projects.slice(0, 3)
     window.addEventListener("resize", syncControls)
     syncControls()
 
-    const step = () => slides[0].getBoundingClientRect().width
+    const step = () => slide.getBoundingClientRect().width
     previous.addEventListener("click", () => {
       viewport.scrollBy({ left: -step(), behavior: "auto" })
     })

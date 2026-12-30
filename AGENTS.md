@@ -6,6 +6,16 @@ Always run `cf previews deploy` after implementing changes and check result your
 `astro sync`, `dev`, and `build`. Always go through the package scripts
 (`bun run dev|build|check|test|typecheck`); the pre-commit hook runs `astro sync` first.
 
+## Type checking `.astro` files
+
+`vp check` skips type errors in `.astro` files, even when they are passed explicitly.
+`bun run typecheck` covers them (and all `.ts`) with `tsrs`, the compiler bundled with
+vite-plus, using the content mapper in `tsconfig.astro.json`. `check` and the pre-commit
+hook run it too. Keep `contentMappers` out of `tsconfig.json`: it makes `vp check` fail.
+Drop the separate config and pass once vite-plus ships
+[oxc#31011](https://github.com/oxc-project/oxc/pull/31011)
+(tracked in [vite-plus#3476](https://github.com/voidzero-dev/vite-plus/issues/3476)).
+
 ## Prerendering and hostnames
 
 The site runs `output: "server"` and routes the links subdomain in `src/middleware.ts`.

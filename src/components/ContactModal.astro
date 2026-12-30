@@ -305,9 +305,9 @@ const titleId = `contact-modal-title-${crypto.randomUUID()}`
         const active = field.dataset.contactField === channel
         field.hidden = !active
         const controls =
-          field instanceof HTMLInputElement || field instanceof HTMLSelectElement
+          field instanceof HTMLInputElement
             ? [field]
-            : field.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input, select")
+            : field.querySelectorAll<HTMLInputElement>("input")
         for (const control of controls) control.disabled = !active
       }
     }

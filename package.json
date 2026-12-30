@@ -6,14 +6,14 @@
     "dev": "cf dev",
     "build": "cf build",
     "deploy": "cf deploy",
-    "check": "astro sync && cf workers types && vp check",
+    "check": "bun run typecheck && vp check",
     "lighthouse:prod": "unlighthouse-ci --config-file unlighthouse.config.ts",
     "lighthouse:preview": "unlighthouse-ci --config-file unlighthouse.preview.config.ts",
     "format": "vp fmt",
     "prepare": "vp config --no-agent",
     "pretest": "astro sync",
     "test": "vp test",
-    "typecheck": "astro sync && cf workers types && vp check --no-fmt --no-lint"
+    "typecheck": "astro sync && cf workers types && vp exec tsrs -p tsconfig.astro.json --runExternalCode"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.1",
@@ -22,6 +22,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
     "@cloudflare/vite-plugin": "^2.2.3",
     "@cloudflare/vitest-plugin": "^1.13.2",
     "@resvg/resvg-js": "^2.6.2",
