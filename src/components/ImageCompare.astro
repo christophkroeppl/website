@@ -35,7 +35,6 @@ const vertical = orientation === "vertical"
     ]}
     style={`aspect-ratio:${aspect}`}
     data-compare
-    data-orientation={orientation}
   >
     <img
       src={before}
@@ -78,16 +77,10 @@ const vertical = orientation === "vertical"
         after: afterLabel,
       })}
       aria-orientation={orientation}
-      class:list={[
-        "absolute inset-0 z-20 h-full w-full",
-        vertical ? "sr-only" : "cursor-ew-resize opacity-0",
-      ]}
+      class="compare-range absolute inset-0 z-20 size-full opacity-0"
       data-compare-range
     />
-    {vertical && (
-      <div class="absolute inset-0 z-20 cursor-ns-resize touch-none" data-compare-surface></div>
-    )}
-    <span class="compare-divider" data-compare-divider aria-hidden="true">
+    <span class="compare-divider" aria-hidden="true">
       <span class="absolute left-1/2 top-1/2 grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-base-100 text-sm text-base-content shadow">
         {vertical ? "↕" : "↔"}
       </span>
@@ -102,7 +95,7 @@ const vertical = orientation === "vertical"
   }
 
   .compare-vertical .compare-after {
-    clip-path: inset(var(--compare, 50%) 0 0 0);
+    clip-path: inset(calc(100% - var(--compare, 50%)) 0 0 0);
   }
 
   .compare-divider {
@@ -120,11 +113,36 @@ const vertical = orientation === "vertical"
   .compare-vertical .compare-divider {
     left: 0;
     right: 0;
-    top: var(--compare, 50%);
-    bottom: auto;
+    top: auto;
+    bottom: var(--compare, 50%);
     width: auto;
     height: 0.125rem;
-    transform: translateY(-50%);
+    transform: translateY(50%);
+  }
+
+  .compare-range {
+    appearance: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .compare-vertical .compare-range {
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  .compare-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1px;
+    height: 1px;
+  }
+
+  .compare-range::-moz-range-thumb {
+    border: 0;
+    width: 1px;
+    height: 1px;
   }
 
   .compare:has(input:focus-visible) {
@@ -134,43 +152,36 @@ const vertical = orientation === "vertical"
 </style>
 
 <script>
-  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
-
   for (const root of document.querySelectorAll<HTMLElement>("[data-compare]")) {
     const range = root.querySelector<HTMLInputElement>("[data-compare-range]")
     if (!range) continue
 
-    const vertical = root.dataset.orientation === "vertical"
+    const vertical = range.getAttribute("aria-orientation") === "vertical"
     const update = () => root.style.setProperty("--compare", `${range.value}%`)
+    range.addEventListener("input", update)
+    update()
 
-    const setFromPointer = (event: PointerEvent) => {
-      const rect = root.getBoundingClientRect()
-      const ratio = vertical
-        ? (event.clientY - rect.top) / rect.height
-        : (event.clientX - rect.left) / rect.width
-      range.value = String(Math.round(clamp(ratio * 100, 0, 100)))
-      update()
+    // Chrome < 124, Safari < 16.5 and Firefox < 120 ignore writing-mode on a range, which
+    // CSS.supports cannot detect; anchor-name shipped later in all three. The old keyword stays out
+    // of the stylesheet because current Chrome logs a deprecation for parsing it.
+    if (vertical && !CSS.supports("anchor-name", "--a")) {
+      range.setAttribute("orient", "vertical")
+      Object.assign(range.style, {
+        appearance: "slider-vertical",
+        writingMode: "horizontal-tb",
+        direction: "ltr",
+      })
     }
 
-    const surface = root.querySelector<HTMLElement>("[data-compare-surface]")
-    surface?.addEventListener("pointerdown", (event) => {
-      surface.setPointerCapture(event.pointerId)
-      setFromPointer(event)
-    })
-    surface?.addEventListener("pointermove", (event) => {
-      if (event.buttons) setFromPointer(event)
-    })
-
-    range.addEventListener("input", update)
-    range.addEventListener("keydown", (event) => {
-      if (!vertical) return
-      const delta = event.key === "ArrowUp" ? 5 : event.key === "ArrowDown" ? -5 : 0
-      if (!delta) return
-      event.preventDefault()
-      range.value = String(clamp(Number(range.value) + delta, 0, 100))
+    // iOS drags a range only when the touch starts on its thumb:
+    // https://github.com/WebKit/WebKit/blob/main/Source/WebCore/html/shadow/SliderThumbElement.cpp
+    range.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "touch") return
+      const box = range.getBoundingClientRect()
+      range.valueAsNumber = vertical
+        ? (100 * (box.bottom - event.clientY)) / box.height
+        : (100 * (event.clientX - box.left)) / box.width
       update()
     })
-
-    update()
   }
 </script>
