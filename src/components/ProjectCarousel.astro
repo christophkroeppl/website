@@ -1,6 +1,5 @@
 ---
 import ProjectCard from "./ProjectCard.astro"
-import ProjectSlide from "./ProjectSlide.astro"
 import type { ProjectData } from "../content.config"
 import type { Locale } from "../i18n/locales"
 
@@ -12,70 +11,52 @@ interface Props {
 }
 
 const { projects, lang, basePath, label } = Astro.props
-const count = projects.length
-const featured = projects.slice(0, 3)
 ---
 
-<div class="relative -mx-4 min-w-0 sm:hidden" data-carousel-root>
-  <div
-    class="snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:outline-accent"
-    role="region"
-    aria-roledescription="carousel"
-    aria-label={label}
-    tabindex="0"
-  >
-    <div class="flex">
-      {projects.map((project, index) => (
-        <ProjectSlide
+<ul
+  class="-mx-4 flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-accent sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-10 sm:overflow-visible lg:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+  role="list"
+  aria-label={label}
+  tabindex="0"
+  data-carousel
+>
+  {projects.map((project, index) => (
+    <li class="min-w-0 flex-[0_0_100%] snap-center snap-always max-sm:px-2 sm:nth-[n+4]:hidden">
+      <div class="h-full max-sm:rounded-box max-sm:border max-sm:border-base-300 max-sm:bg-base-100 max-sm:p-4 max-sm:shadow-sm">
+        <ProjectCard
           project={project.data}
           lang={lang}
           index={index + 1}
-          total={count}
           href={`${basePath}#${project.data.id}`}
         />
-      ))}
-    </div>
-  </div>
-</div>
-
-<div class="hidden gap-x-10 gap-y-10 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-  {featured.map((project, index) => (
-    <ProjectCard
-      project={project.data}
-      lang={lang}
-      index={index + 1}
-      href={`${basePath}#${project.data.id}`}
-    />
+      </div>
+    </li>
   ))}
-</div>
+</ul>
 
 <script>
-  for (const root of document.querySelectorAll<HTMLElement>("[data-carousel-root]")) {
-    const viewport = root.querySelector<HTMLElement>(
-      '[role="region"][aria-roledescription="carousel"]',
-    )
-    const scope = root.closest("section") ?? document
+  for (const viewport of document.querySelectorAll<HTMLElement>("[data-carousel]")) {
+    const scope = viewport.closest("section") ?? document
     const previous = scope.querySelector<HTMLButtonElement>("[data-carousel-prev]")
     const next = scope.querySelector<HTMLButtonElement>("[data-carousel-next]")
-    const slide = viewport?.querySelector<HTMLElement>('[aria-roledescription="slide"]')
-    if (!viewport || !previous || !next || !slide) continue
+    if (!previous || !next) continue
 
     const syncControls = () => {
       const atStart = viewport.scrollLeft <= 2
       const atEnd = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2
       previous.disabled = atStart
       next.disabled = atEnd
+      viewport.tabIndex = atStart && atEnd ? -1 : 0
     }
     viewport.addEventListener("scroll", syncControls, { passive: true })
     window.addEventListener("resize", syncControls)
     syncControls()
 
-    const step = () => slide.getBoundingClientRect().width
     previous.addEventListener("click", () => {
-      viewport.scrollBy({ left: -step(), behavior: "auto" })
+      viewport.scrollBy({ left: -viewport.clientWidth, behavior: "auto" })
     })
     next.addEventListener("click", () => {
-      viewport.scrollBy({ left: step(), behavior: "auto" })
+      viewport.scrollBy({ left: viewport.clientWidth, behavior: "auto" })
     })
   }
 </script>
