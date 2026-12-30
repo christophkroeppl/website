@@ -12,12 +12,12 @@ import {
 } from "../src/lib/schema"
 import type { ProjectData } from "../src/content.config"
 import { person } from "../src/content/site"
-import { links } from "../src/generated/links"
+import { links } from "../src/content/links"
 import { pagePaths } from "../src/i18n/routes"
 import { siteUrl } from "../src/content/site"
 
 const url = `${siteUrl}${pagePaths.projects.de}`
-const linkHref = (key: string) => links.find((link) => link.key === key)?.href
+const linkHref = (slug: string) => links.find((link) => link.slug === slug)?.href
 
 const knowsAbout = {
   de: [
@@ -81,11 +81,11 @@ describe("personNode", () => {
 
     expect(personNode("de", facts("de"))["@id"]).toBe(personNode("en", facts("en"))["@id"])
     expect(personNode("en", facts("en")).url).toBe(`${siteUrl}/`)
-    expect(sameAs).toContain(linkHref("LINK_01_LINKEDIN"))
-    expect(sameAs).toContain(linkHref("LINK_06_GITHUB"))
+    expect(sameAs).toContain(linkHref("linkedin"))
+    expect(sameAs).toContain(linkHref("github"))
     expect(sameAs).not.toContain(`${siteUrl}/`)
-    expect(sameAs).not.toContain(linkHref("LINK_09_URL2"))
-    expect(sameAs).not.toContain(linkHref("LINK_08_URL1"))
+    expect(sameAs).not.toContain(linkHref("bitcoin-whitepaper"))
+    expect(sameAs).not.toContain(linkHref("free-cities-foundation"))
     expect(sameAs.length).toBeLessThan(links.length)
   })
 

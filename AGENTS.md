@@ -13,10 +13,11 @@ Astro forbids rewriting an on-demand route to a prerendered one (`ForbiddenRewri
 so a page the middleware rewrites to must stay on-demand; bake its data at build time
 instead of setting `prerender = true`.
 
-## Icon packs
+## Links and icons
 
-Icon packs are build-time only: add them as devDependencies and import them from
-`integrations/` (never from a page), so the Worker bundle carries only the used icons.
+Links live in `src/content/links.ts`; array order is display order. Icons are SVG files in
+`src/icons/`, imported there as Astro components. Copy in only the icons used, without
+`role` or `<title>`: `LinkIcon.astro` renders them as decorative.
 
 ## Reveal is anti-crawler by design
 

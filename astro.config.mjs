@@ -6,7 +6,6 @@ import { defaultLocale, locales } from "./src/i18n/config.ts"
 import { localizedRoutes as routes } from "./src/i18n/routes.ts"
 import { projectMedia } from "./integrations/project-media"
 import { revealOutlines } from "./integrations/reveals"
-import { links } from "./integrations/links"
 import { callingCodes } from "./integrations/calling-codes"
 import { ogImages } from "./integrations/og-images"
 import { siteUrl } from "./src/content/site.ts"
@@ -42,7 +41,6 @@ export default defineConfig({
     }),
     projectMedia(),
     revealOutlines(),
-    links(),
     callingCodes(),
     ogImages(),
   ],

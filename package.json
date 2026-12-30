@@ -34,7 +34,6 @@
     "opentype.js": "^2.0.2",
     "satori": "^0.67.2",
     "sharp": "^0.35.6",
-    "simple-icons": "^16.42.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "unlighthouse": "^1.0.0-beta.8",

@@ -4,8 +4,6 @@ import { defineConfig } from "vite-plus"
 
 // These read the file system or load native modules, so they run outside workerd.
 const nodeTests = [
-  "test/icons.test.ts",
-  "test/links-deps.test.ts",
   "test/daisyui-include.test.ts",
   "test/og-images.test.ts",
   "test/build-emission.test.ts",

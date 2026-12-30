@@ -1,11 +1,8 @@
-export type LinkIcon =
-  | { kind: "svg"; viewBox: string; paths: string[]; fillRule?: "evenodd" | "nonzero" }
-  | { kind: "file"; src: string }
+import type { SvgComponent } from "astro/types"
 
 export type Link = {
-  key: string
-  href: string
-  label: string
   slug: string
-  icon: LinkIcon
+  label: string
+  href: string
+  icon: SvgComponent
 }
