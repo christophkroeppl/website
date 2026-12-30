@@ -33,25 +33,61 @@ const schema = z
     path: ["email"],
   })
 
-type ContactConfig = {
-  secret: string
-  botToken: string
-  chatId: string
+const requiredSettings = [
+  "TURNSTILE_SECRET_KEY",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_CHAT_ID",
+] as const satisfies (keyof typeof cfEnv)[]
+
+const visitorTurnstileCodes = [
+  "missing-input-response",
+  "invalid-input-response",
+  "timeout-or-duplicate",
+] as const
+
+const turnstileCode = z
+  .enum([
+    ...visitorTurnstileCodes,
+    "unknown",
+    "missing-input-secret",
+    "invalid-input-secret",
+    "bad-request",
+    "internal-error",
+  ])
+  .catch("unknown")
+
+const siteverifyResult = z.object({
+  success: z.boolean(),
+  "error-codes": z.array(turnstileCode).default([]),
+})
+
+type FailureCode =
+  | "SERVER_MISCONFIGURED"
+  | "TURNSTILE_UNAVAILABLE"
+  | "TURNSTILE_REJECTED"
+  | "TELEGRAM_UNAVAILABLE"
+  | "TELEGRAM_REJECTED"
+
+type FailureDetails = {
+  missing?: string[]
+  reason?: "timeout" | "unreachable" | "invalid-response"
+  upstreamStatus?: number
+  upstreamCodes?: string[]
 }
 
-function contactConfig(): ContactConfig | undefined {
-  const secret = cfEnv.TURNSTILE_SECRET_KEY
-  const botToken = cfEnv.TELEGRAM_BOT_TOKEN
-  const chatId = cfEnv.TELEGRAM_CHAT_ID
+function fail(code: FailureCode, error: string, status: number, details: FailureDetails): Response {
+  console.error({ event: "contact_failure", code, ...details })
+  return json({ error, code }, status)
+}
 
-  if (!secret || !botToken || !chatId) return undefined
-  return { secret, botToken, chatId }
+function requestFailure(error: unknown): "timeout" | "unreachable" {
+  return error instanceof Error && error.name === "TimeoutError" ? "timeout" : "unreachable"
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const config = contactConfig()
-  if (!config) {
-    return json({ error: "Server misconfigured" }, 500)
+  const missing = requiredSettings.filter((name) => !cfEnv[name])
+  if (missing.length > 0) {
+    return fail("SERVER_MISCONFIGURED", "Server misconfigured", 500, { missing })
   }
 
   let body: unknown
@@ -68,35 +104,56 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const { name, email, phone, message, token } = parsed.data
 
-  let verify: { success: boolean }
+  let verifyRes: Response
   try {
-    const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ secret: config.secret, response: token }),
+      body: new URLSearchParams({ secret: cfEnv.TURNSTILE_SECRET_KEY, response: token }),
       signal: AbortSignal.timeout(5000),
     })
-    verify = (await verifyRes.json()) as { success: boolean }
-  } catch {
-    return json({ error: "Upstream unavailable", code: "TURNSTILE_UNAVAILABLE" }, 502)
+  } catch (error) {
+    return fail("TURNSTILE_UNAVAILABLE", "Upstream unavailable", 502, {
+      reason: requestFailure(error),
+    })
   }
+
+  const verify = siteverifyResult.safeParse(await verifyRes.json().catch(() => undefined))
   if (!verify.success) {
-    return json({ error: "Turnstile failed" }, 400)
+    return fail("TURNSTILE_UNAVAILABLE", "Upstream unavailable", 502, {
+      reason: "invalid-response",
+      upstreamStatus: verifyRes.status,
+    })
+  }
+  if (!verify.data.success) {
+    const upstreamCodes = verify.data["error-codes"]
+    if (visitorTurnstileCodes.some((code) => upstreamCodes.includes(code))) {
+      return json({ error: "Turnstile failed" }, 400)
+    }
+    return fail("TURNSTILE_REJECTED", "Turnstile failed", 502, {
+      upstreamStatus: verifyRes.status,
+      upstreamCodes,
+    })
   }
 
   const text = `New contact form message\nName: ${name}\nEmail: ${email || "-"}\nPhone: ${phone || "-"}\n\n${message}`
   try {
-    const tgRes = await fetch(`https://api.telegram.org/bot${config.botToken}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: config.chatId, text }),
-      signal: AbortSignal.timeout(5000),
-    })
+    const tgRes = await fetch(
+      `https://api.telegram.org/bot${cfEnv.TELEGRAM_BOT_TOKEN}/sendMessage`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: cfEnv.TELEGRAM_CHAT_ID, text }),
+        signal: AbortSignal.timeout(5000),
+      },
+    )
     if (!tgRes.ok) {
-      return json({ error: "Failed to send", code: "TELEGRAM_REJECTED" }, 500)
+      return fail("TELEGRAM_REJECTED", "Failed to send", 500, { upstreamStatus: tgRes.status })
     }
-  } catch {
-    return json({ error: "Upstream unavailable", code: "TELEGRAM_UNAVAILABLE" }, 502)
+  } catch (error) {
+    return fail("TELEGRAM_UNAVAILABLE", "Upstream unavailable", 502, {
+      reason: requestFailure(error),
+    })
   }
 
   return json({ ok: true }, 200)

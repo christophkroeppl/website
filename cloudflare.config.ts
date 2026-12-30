@@ -8,6 +8,10 @@ export default defineConfig({
     // www only keeps its proxied DNS record here; a Redirect Rule on the zone sends it to the apex.
     domains: [siteHost, `www.${siteHost}`, `links.${siteHost}`],
     previewUrls: true,
+    observability: {
+      redactQueryString: true,
+      logs: { enabled: true, invocationLogs: false },
+    },
     env: {
       TURNSTILE_SECRET_KEY: bindings.secret(),
       TELEGRAM_BOT_TOKEN: bindings.secret(),

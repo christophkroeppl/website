@@ -49,6 +49,13 @@ Preview Workers are not on the zone, so check `/links/` there. Give a new
 subdomain its own rules instead of routing it in middleware, which runs at build time for
 prerendered pages and never sees the visitor's hostname.
 
+## Worker logs
+
+`/api/contact/` logs one `contact_failure` line per failure that is ours or an upstream's,
+never visitor input, secrets or caught errors (their messages can contain the bot token
+URL). Keep `invocationLogs: false`: invocation logs store the IP address and headers of
+every Worker request, and the privacy page says that reveal requests are not stored.
+
 ## Links and icons
 
 Links live in `src/content/links.ts`; array order is display order. Icons are SVG files in

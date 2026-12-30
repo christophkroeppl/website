@@ -35,6 +35,7 @@ const de = {
   "contact.messageHint": "Mindestens 30 Zeichen",
   "contact.success": "Nachricht gesendet. Danke!",
   "contact.error": "Fehler beim Senden. Bitte erneut versuchen.",
+  "contact.fallback": "Falls es weiterhin nicht klappt, erreichen Sie mich über",
   "contact.turnstile": "Bitte bestätigen Sie, dass Sie ein Mensch sind.",
   "contact.reveal": "Kontaktdaten anzeigen",
   "contact.privacyNote": "Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Angaben gemäß der",
@@ -118,6 +119,7 @@ export const ui = {
     "contact.messageHint": "At least 30 characters",
     "contact.success": "Message sent. Thank you!",
     "contact.error": "Failed to send. Please try again.",
+    "contact.fallback": "If it keeps failing, you can reach me on",
     "contact.turnstile": "Please confirm you are human.",
     "contact.reveal": "Show contact details",
     "contact.privacyNote":
